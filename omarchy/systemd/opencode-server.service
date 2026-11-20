@@ -10,6 +10,10 @@ Type=simple
 # provisions port 15001 and hostname 0.0.0.0 there. serve --service reads all
 # three, so no flags belong here.
 EnvironmentFile=-%h/Projects/dotfiles/shell/shared/opencode.env
+# MCP children are spawned by bare command name (uv, npx). mise owns both, and
+# the systemd default PATH (/usr/local/bin:/usr/bin) contains neither, so the
+# spawn fails with ENOENT. Keep the mise shims ahead of the system paths.
+Environment=PATH=%h/.local/share/mise/shims:/usr/local/bin:/usr/bin
 # V2 is not in the mise/aqua registry (that only tracks the v1 zip releases), so
 # this must not use a mise shim. Resolve the first opencode v2 binary present:
 # AUR `opencode-beta` installs /usr/bin/opencode; the curl installer writes
