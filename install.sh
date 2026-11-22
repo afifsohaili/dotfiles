@@ -134,6 +134,26 @@ for rel in "skills" ".skill-lock.json" "marketing-skills"; do
   run ln -s "$src" "$dest"
 done
 
+# 1b-bis. `npx skills` reads its lock from $XDG_STATE_HOME/skills when that
+#     variable is set, and from ~/.agents otherwise. Link the XDG path too so
+#     both spellings resolve to the repo copy; macOS leaves XDG_STATE_HOME
+#     unset and keeps using ~/.agents.
+if [ -n "${XDG_STATE_HOME:-}" ]; then
+  src="$DOTFILES/agents/.skill-lock.json"
+  dest="$XDG_STATE_HOME/skills/.skill-lock.json"
+
+  if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
+    say "already linked: $dest -> $src"
+  else
+    run mkdir -p "$(dirname "$dest")"
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+      backup="$dest.pre-dotfiles-$(date +%Y%m%d-%H%M%S)"
+      run mv "$dest" "$backup"
+    fi
+    run ln -s "$src" "$dest"
+  fi
+fi
+
 # 1c. OpenCode plugin dependencies. `config/opencode/package.json` declares the
 #     packages the local plugins import at runtime (@opencode/plugin,
 #     @opencode-ai/plugin, opencode-tasks). `node_modules` is gitignored, so a
