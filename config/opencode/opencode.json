@@ -382,8 +382,7 @@
     }
   ],
   "plugins": [
-    "@slkiser/opencode-quota",
-    "./transcribe"
+    "@slkiser/opencode-quota"
   ],
   "references": {
     "dotfiles": {
