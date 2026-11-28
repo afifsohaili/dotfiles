@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-# ntfy settings for the plugins/ntfy TUI plugin. The service password is owned
+# ntfy settings for the plugins/ntfy server plugin. The service password is owned
 # by the managed service in ~/.config/opencode/service.json; install.sh
 # provisions port 15001 and hostname 0.0.0.0 there. serve --service reads all
 # three, so no flags belong here.

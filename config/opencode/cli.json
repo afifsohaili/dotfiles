@@ -35,7 +35,6 @@
     "sound": false
   },
   "plugins": [
-    "./plugins/ntfy",
     "./herdr-opencode"
   ],
   "tabs": {

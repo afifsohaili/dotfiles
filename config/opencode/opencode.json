@@ -382,7 +382,8 @@
     }
   ],
   "plugins": [
-    "@slkiser/opencode-quota"
+    "@slkiser/opencode-quota",
+    "./plugins/ntfy"
   ],
   "references": {
     "dotfiles": {
