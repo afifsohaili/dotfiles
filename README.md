@@ -242,11 +242,17 @@ The local plugins under `config/opencode/plugins/` import bare packages at
 runtime (`@opencode/plugin`, `@opencode-ai/plugin`, `opencode-tasks`). Those are
 declared in the tracked `config/opencode/package.json`, but `node_modules` is
 gitignored, so each machine must run `bun install` in `~/.config/opencode` once.
-Without it, `history-search.ts` and `opencode-tasks-v2.ts` fail to load with
-`Cannot find package '@opencode/plugin'` and their tools never register.
+Without it, `opencode-tasks-v2.ts` fails to load with
+`Cannot find package '@opencode/plugin'` and its tools never register.
 `install.sh` runs it automatically when `package.json` is newer than
 `node_modules`. After installing, restart the shared server (`oc --restart` on
 macOS, `systemctl --user restart opencode-server.service` on Linux).
+
+Conversation history is queried with the `opencode-history` skill
+(`config/opencode/skills/opencode-history/SKILL.md`). The old `history-search`
+plugin was removed: it scanned the multi-GB `opencode.db` inside the server
+process and stalled sessions under load. The skill points agents at the same DB
+and lets them run their own `sqlite3` queries, or build a smaller indexed copy.
 
 ## hop (file transfers g4 <-> Mac)
 
