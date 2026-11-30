@@ -118,6 +118,26 @@
     {
       "action": "external_directory",
       "effect": "allow",
+      "resource": "/private/var/tmp/opencode-hex"
+    },
+    {
+      "action": "external_directory",
+      "effect": "allow",
+      "resource": "/private/var/tmp/opencode-hex/*"
+    },
+    {
+      "action": "external_directory",
+      "effect": "allow",
+      "resource": "/var/tmp/opencode-hex"
+    },
+    {
+      "action": "external_directory",
+      "effect": "allow",
+      "resource": "/var/tmp/opencode-hex/*"
+    },
+    {
+      "action": "external_directory",
+      "effect": "allow",
       "resource": "~/.config/opencode/*"
     },
     {
