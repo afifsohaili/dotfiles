@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REPLACE — verification evidence</title>
+<style>
+  :root{
+    --ink:#111310;--muted:#5f665c;--line:#e3e6df;--bg:#f4f5f1;--card:#fff;
+    --lime:#d8ff3e;--lime-ink:#172000;--forest:#1c2b17;--amber:#f0b429;
+    --blue:#2f5cff;--green:#16794a;--red:#b42318;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  header.hero{background:var(--forest);color:#f7f9f3;padding:52px 0 40px;border-bottom:6px solid var(--lime)}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#b9c6ac;font-weight:700}
+  h1{font-size:clamp(30px,5vw,54px);line-height:1.03;margin:14px 0 12px;letter-spacing:-.035em;max-width:900px}
+  .lede{font-size:19px;color:#d9e2cf;max-width:850px;margin:0 0 22px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{display:inline-flex;align-items:center;gap:7px;border:1px solid #41533a;background:#25351f;color:#e9f2de;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600}
+  .badge.lime{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#8fff7a}
+  nav.toc{position:sticky;top:0;z-index:40;background:rgba(244,245,241,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:6px;overflow:auto;padding:10px 24px}
+  nav.toc a{white-space:nowrap;color:#4f584b;font-size:13px;font-weight:650;padding:6px 10px;border-radius:999px}
+  nav.toc a:hover{background:#e7eade;text-decoration:none;color:var(--ink)}
+  section{padding:46px 0 8px}
+  h2{font-size:30px;letter-spacing:-.025em;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 24px;max-width:850px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{background:#eff2e9;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#4f584b}
+  tr:last-child td{border-bottom:0}
+  .ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}.mute{color:var(--muted)}
+  code,pre{font-family:var(--mono);font-size:13px}
+  code{background:#eef1e8;padding:1px 5px;border-radius:5px}
+  pre{background:#182116;color:#e7f0da;padding:18px;border-radius:14px;overflow:auto;line-height:1.55;border:1px solid #2a3a24}
+  .callout{border-left:4px solid var(--lime);background:#fbfde9;padding:16px 18px;border-radius:0 12px 12px 0;margin:18px 0}
+  .callout.warn{border-color:var(--amber);background:#fff8e6}
+  .callout.bad{border-color:var(--red);background:#fff1f0}
+  .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .shot{position:relative;display:block;line-height:0;background:#eef1e9}
+  .shot button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+  .shot img{display:block;width:100%;height:auto}
+  .hotspot{position:absolute;border:2px solid var(--amber);background:rgba(216,255,62,.22);border-radius:8px;box-shadow:0 0 0 3px rgba(240,180,41,.16);pointer-events:none}
+  .hotspot b{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;background:#182116;color:#f4ffd8;border:1px solid #3b4a34;border-radius:6px;padding:4px 7px;font:700 10.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .hotspot.left b{left:auto;right:0;transform:none}
+  .hotspot.below b{bottom:auto;top:calc(100% + 7px)}
+  figcaption{padding:12px 15px 14px;font-size:13.5px;color:#414a3d}
+  figcaption b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:2px}
+  .wide{grid-column:1/-1}
+  footer{background:var(--forest);color:#cdd9c3;padding:34px 0;margin-top:50px;font-size:13.5px}
+  footer b{color:#fff}
+  #lightbox{position:fixed;inset:0;background:rgba(12,16,10,.94);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  #lightbox.open{display:flex}
+  #lightbox img{max-width:100%;max-height:95vh;border-radius:8px}
+  #lightbox button{position:absolute;top:14px;right:18px;background:#fff;border:0;border-radius:999px;width:38px;height:38px;font-size:20px;cursor:pointer}
+  @media(max-width:900px){.gallery{grid-template-columns:1fr}.wide{grid-column:auto}section{padding-top:34px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">REPLACE · verification evidence</div>
+    <h1>REPLACE — what was verified</h1>
+    <p class="lede">REPLACE — one paragraph: what ran, what passed, what is unconfirmed.</p>
+    <div class="badges">
+      <span class="badge lime"><span class="dot"></span> REPLACE status</span>
+      <span class="badge">REPLACE repo @ sha</span>
+      <span class="badge">REPLACE date</span>
+      <span class="badge">REPLACE URL</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#result">Result</a>
+  <a href="#proof">Proof</a>
+  <a href="#figures">Figures</a>
+  <a href="#residual">Residuals</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="result">
+  <h2>Result</h2>
+  <p class="sub">REPLACE — the finding, with the exact URL or value that proves it.</p>
+  <div class="callout"><p><b>REPLACE:</b> the single claim a reader should take away.</p></div>
+</section>
+
+<section id="proof">
+  <h2>Proof</h2>
+  <p class="sub">Every claim points at a path and an observable.</p>
+  <table>
+    <thead><tr><th>Claim</th><th>Path</th><th>Observable</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>REPLACE</td><td><code>REPLACE</code></td><td>REPLACE</td><td class="ok">pass</td></tr>
+      <tr><td>REPLACE</td><td><code>REPLACE</code></td><td>REPLACE</td><td class="bad">fail</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="figures">
+  <h2>Figures</h2>
+  <p class="sub">Numbered in capture order. Hotspot coordinates are percentages of the image.</p>
+  <div class="gallery">
+
+    <figure class="wide">
+      <div class="shot">
+        <button type="button" data-full="screens/01-login.png">
+          <img src="screens/01-login.png" alt="REPLACE">
+        </button>
+        <span class="hotspot" style="left:40%;top:50%;width:20%;height:6%"><b>REPLACE label</b></span>
+      </div>
+      <figcaption><b>01 · REPLACE step</b>REPLACE — what changed and what it proves.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="shot">
+        <button type="button" data-full="screens/02-dashboard.png">
+          <img src="screens/02-dashboard.png" alt="REPLACE">
+        </button>
+      </div>
+      <figcaption><b>02 · REPLACE step</b>REPLACE.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="shot">
+        <button type="button" data-full="screens/03-result.png">
+          <img src="screens/03-result.png" alt="REPLACE">
+        </button>
+      </div>
+      <figcaption><b>03 · REPLACE step</b>REPLACE.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<section id="residual">
+  <h2>Residuals</h2>
+  <p class="sub">Skipped steps, failed steps, and anything unconfirmed.</p>
+  <div class="callout warn"><p><b>REPLACE:</b> gap and why it stays open.</p></div>
+  <h2 style="font-size:20px;margin-top:24px">Live response</h2>
+  <pre>REPLACE — paste the real JSON body, or remove this block.</pre>
+</section>
+
+</main>
+
+<footer><div class="wrap"><b>REPLACE title</b> · captured REPLACE date · <a href="index.html">index.html</a></div></footer>
+
+<div id="lightbox" role="dialog" aria-label="Screenshot">
+  <button type="button" aria-label="Close">×</button>
+  <img alt="">
+</div>
+
+<script>
+  const box = document.getElementById('lightbox');
+  const full = box.querySelector('img');
+  document.querySelectorAll('.shot button').forEach((b) => {
+    b.addEventListener('click', () => {
+      full.src = b.dataset.full;
+      box.classList.add('open');
+    });
+  });
+  const close = () => { box.classList.remove('open'); full.src = ''; };
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+</script>
+</body>
+</html>
