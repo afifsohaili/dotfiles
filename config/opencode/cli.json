@@ -28,7 +28,7 @@
     "permissions": "autoaccept",
     "thinking": "hide",
     "new_location": "launch",
-    "verbosity": "medium"
+    "verbosity": "high"
   },
   "attention": {
     "notifications": true,

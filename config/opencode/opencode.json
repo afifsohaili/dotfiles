@@ -113,7 +113,37 @@
     {
       "action": "external_directory",
       "effect": "allow",
+      "resource": "~/.local/share/opencode/worktree/3d5eab"
+    },
+    {
+      "action": "external_directory",
+      "effect": "allow",
+      "resource": "~/.local/share/opencode/worktree/3d5eab/*"
+    },
+    {
+      "action": "external_directory",
+      "effect": "allow",
       "resource": "/tmp/*"
+    },
+    {
+      "action": "external_directory",
+      "effect": "allow",
+      "resource": "/private/var/tmp/opencode-hex"
+    },
+    {
+      "action": "external_directory",
+      "effect": "allow",
+      "resource": "/private/var/tmp/opencode-hex/*"
+    },
+    {
+      "action": "external_directory",
+      "effect": "allow",
+      "resource": "/var/tmp/opencode-hex"
+    },
+    {
+      "action": "external_directory",
+      "effect": "allow",
+      "resource": "/var/tmp/opencode-hex/*"
     },
     {
       "action": "external_directory",
@@ -407,5 +437,13 @@
       "path": "~/Projects/aso-notes/notes/projexn"
     }
   },
-  "websearch": false
+  "websearch": false,
+  "provider": {
+    "openai": {},
+    "openrouter": {},
+    "deepseek": {},
+    "opencode-go": {},
+    "opencode": {},
+    "ollama-cloud": {}
+  }
 }

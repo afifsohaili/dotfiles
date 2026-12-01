@@ -157,10 +157,10 @@ fi
 # 1c. OpenCode plugin dependencies. `config/opencode/package.json` declares the
 #     packages the local plugins import at runtime (@opencode/plugin,
 #     @opencode-ai/plugin, opencode-tasks). `node_modules` is gitignored, so a
-#     fresh clone or a config-tree move leaves those imports unresolved and both
-#     `history-search.ts` and `opencode-tasks-v2.ts` fail to load with
-#     "Cannot find package '@opencode/plugin'". bun installs them here. Skipped
-#     once node_modules is newer than package.json.
+#     fresh clone or a config-tree move leaves those imports unresolved and
+#     `opencode-tasks-v2.ts` fails to load with "Cannot find package
+#     '@opencode/plugin'". bun installs them here. Skipped once node_modules is
+#     newer than package.json.
 opencode_dir="$DOTFILES/config/opencode"
 if [ -f "$opencode_dir/package.json" ]; then
   if [ -d "$opencode_dir/node_modules" ] &&
