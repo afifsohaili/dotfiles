@@ -74,3 +74,9 @@
 # the installer at repo root prompts for it on first run).
 [rebase]
 	instructionFormat = (%an <%ae>) %s
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
