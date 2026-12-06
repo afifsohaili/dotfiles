@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode Artifacts · Field guide</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <p class="kicker">Reference · OpenCode Artifacts</p>
+  <h1>Artifacts field guide</h1>
+  <p class="lede">The compressed version: contract, storage, limits, and the patterns that turn a one-off page into a reusable deliverable.</p>
+
+  <div class="outcome">
+    <p><strong>Use this when</strong>You need the exact tool shape, the API route, or a pattern for reports, diagrams, prototypes, and versioned reviews.</p>
+  </div>
+
+  <h2>Quick start</h2>
+
+  <pre><code># 1. Enable once
+"experimental": { "artifacts": true }
+
+# 2. Publish
+artifact_create({
+  title: "Checkout verification",
+  entry: "index.html",
+  files: {
+    "index.html": "&lt;!doctype html&gt;…",
+    "style.css": "…",
+    "screens/01-cart.png": "…"   // must be UTF-8 text, not raw PNG
+  }
+})
+
+# 3. Read
+artifact_read({ id: "art_…" })
+
+# 4. Update in place
+artifact_update({ id: "art_…", files: { … } })
+
+# 5. Delete
+artifact_delete({ id: "art_…" })</code></pre>
+
+  <p>Tools are namespaced <code>opencode</code> in Code Mode: <code>tools.opencode.artifact_create(…)</code>. In chat, just ask for an artifact; the model sees the same four tools.</p>
+
+  <h2>Tool contract</h2>
+
+  <table>
+    <thead><tr><th>Tool</th><th>Input</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>artifact_create</code></td>
+        <td><code>title</code>, <code>files</code>, optional <code>entry</code>, optional <code>provider</code></td>
+        <td><code>Info</code>: id, provider, sessionID, title, entry, url, time</td>
+      </tr>
+      <tr>
+        <td><code>artifact_read</code></td>
+        <td><code>id</code></td>
+        <td><code>Content</code>: <code>info</code> + <code>files</code></td>
+      </tr>
+      <tr>
+        <td><code>artifact_update</code></td>
+        <td><code>id</code>, <code>files</code>, optional <code>title</code>, optional <code>entry</code></td>
+        <td><code>Info</code> with the same id and url</td>
+      </tr>
+      <tr>
+        <td><code>artifact_delete</code></td>
+        <td><code>id</code></td>
+        <td><code>{ id, deleted }</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p><strong>Entry resolution.</strong> If <code>entry</code> is omitted, the service picks <code>index.html</code>, else <code>index.md</code>, else the only file. If none match, publish fails. Pass <code>entry</code> explicitly for anything else.</p>
+
+  <p><strong>File map.</strong> Keys are relative paths. Values are UTF-8 strings. The service rejects path traversal and normalises paths. There is no binary field.</p>
+
+  <h2>API routes</h2>
+
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET</code></td><td><code>/api/experimental/artifacts/providers</code></td><td>List providers and the default</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/experimental/artifacts</code></td><td>List, newest update first. Needs <code>location[directory]</code></td></tr>
+      <tr><td><code>POST</code></td><td><code>/api/experimental/artifacts</code></td><td>Create</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/experimental/artifacts/:id</code></td><td>Metadata + files</td></tr>
+      <tr><td><code>PATCH</code></td><td><code>/api/experimental/artifacts/:id</code></td><td>Replace files</td></tr>
+      <tr><td><code>DELETE</code></td><td><code>/api/experimental/artifacts/:id</code></td><td>Delete</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/experimental/artifacts/:id/view/</code></td><td>Serve HTML and static files</td></tr>
+    </tbody>
+  </table>
+
+  <p>List from a shell with the location query encoded:</p>
+
+  <pre><code>opencode api get "/api/experimental/artifacts?location%5Bdirectory%5D=$PWD"</code></pre>
+
+  <p>The view route redirects <code>/view</code> to <code>/view/</code> with a <code>308</code>, then serves the entry file and relative assets. It sends <code>Content-Security-Policy: sandbox allow-scripts</code>, <code>X-Content-Type-Options: nosniff</code>, and <code>Access-Control-Allow-Origin: *</code>.</p>
+
+  <h2>Storage and scope</h2>
+
+  <ul>
+    <li><strong>Local provider path:</strong> <code>~/.local/share/opencode/artifacts/&lt;id&gt;/</code> (or <code>$XDG_DATA_HOME/opencode/artifacts/&lt;id&gt;/</code>).</li>
+    <li><strong>Metadata:</strong> OpenCode KV, keyed <code>artifact:item:&lt;id&gt;</code>, including project ID and source directory.</li>
+    <li><strong>Scope:</strong> artifacts belong to the project that created them. Listing filters by project; opening by ID resolves the directory from KV.</li>
+    <li><strong>Updates:</strong> replace the directory via staging, rename, and backup. A failed update should not leave a half-written artifact.</li>
+  </ul>
+
+  <h2>Limits that shape the design</h2>
+
+  <table>
+    <thead><tr><th>Limit</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td>UTF-8 text only</td><td>PNGs, PDFs, video, and ZIPs need data URLs or a separate upload path.</td></tr>
+      <tr><td>No versions</td><td><code>artifact_update</code> overwrites. Keep history by publishing a new artifact per revision, or store revision folders inside one artifact.</td></tr>
+      <tr><td>No gallery</td><td>There is no built-in list UI. Use the API, a TUI command, or a Desktop panel.</td></tr>
+      <tr><td>No comments</td><td>Review is chat-based unless you build a viewer or use an external tool.</td></tr>
+      <tr><td>Experimental</td><td>The flag, tool shapes, and routes may change. Pin an OpenCode version for production workflows.</td></tr>
+      <tr><td>No auth on the artifact itself</td><td>The server’s auth still applies. A direct browser URL needs a password or session cookie.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Patterns that pay off</h2>
+
+  <h3>1. One artifact per deliverable, not per file</h3>
+  <p>Publish the whole report folder: HTML, CSS, JS, inline SVG, and small data URLs. Relative paths work, so <code>screens/01-login.png</code> is fine as a path only if it is actually in the file map; for binary images, inline them or use a provider.</p>
+
+  <h3>2. A hub artifact that links the run</h3>
+  <p>Publish one “verification hub” per plan or ticket. It links to every run artifact, states the verdict, and lists residuals. Update the hub in place as runs land. One link to share, many artifacts behind it.</p>
+
+  <h3>3. Update in place for review rounds</h3>
+  <pre><code>artifact_update({
+  id: "art_…",
+  files: {
+    "index.html": "…v2 with a changelog block…",
+    "style.css": "…",
+  },
+})</code></pre>
+  <p>Add a visible “Revision 2 — 2026-12-07” block inside the page. The URL stays stable; the page tells the reader what changed.</p>
+
+  <h3>4. Pre-render diagrams, then publish</h3>
+  <p>Mermaid and D2 render reliably when you pre-render to inline SVG. Keep the source in a <code>&lt;details&gt;</code> block so the diagram is still editable. Avoid a CDN dependency for a page that must survive offline.</p>
+
+  <h3>5. Inline small images as data URLs</h3>
+  <pre><code># 1×1 transparent PNG, for shape only
+data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=</code></pre>
+  <p>Keep the total page under a few hundred KB. Base64 adds roughly 33%. For screenshot-heavy reports, use a provider.</p>
+
+  <h3>6. Use <code>artifact_read</code> as the agent’s memory</h3>
+  <p>Before revising, the agent reads the current artifact instead of reconstructing it from chat. This prevents drift and preserves hand edits.</p>
+
+  <h3>7. Stable links in tickets and PRs</h3>
+  <p>Paste the artifact URL once. Every update lands behind it. Add the artifact ID to the PR body so a future session can find it with <code>artifact_read</code>.</p>
+
+  <h2>Advanced: the provider seam</h2>
+
+  <p>A plugin can register a provider that stores artifacts somewhere else. The contract is the same four operations; the default provider can be switched.</p>
+
+  <pre><code>import { Plugin } from "@opencode/plugin"
+
+export default Plugin.define({
+  id: "acme.artifacts",
+  async setup(ctx) {
+    await ctx.experimental.artifact.transform((editor) =&gt; {
+      editor.add({
+        id: "r2",
+        name: "Cloudflare R2",
+        capabilities: ["static"],
+        prompt: "Stores artifacts in the team R2 bucket.",
+        create: async (input) =&gt; ({ url: await upload(input) }),
+        read: async (id) =&gt; download(id),
+        update: async (id, input) =&gt; ({ url: await replace(id, input) }),
+        delete: async (id) =&gt; remove(id),
+      })
+      editor.default.set("r2")
+    })
+  },
+})</code></pre>
+
+  <p>Provider callbacks receive <code>files</code> as <code>Uint8Array</code>, but the tool input still arrives as UTF-8 strings. For binary, accept a base64 string in the file map and decode it inside the provider, or add a separate upload tool.</p>
+
+  <p>Use a provider when you need binary assets, durable sharing, versioning, or a team bucket. Keep the local provider for zero-setup work.</p>
+
+  <h2>Surfaces</h2>
+
+  <ul>
+    <li><strong>Desktop:</strong> the browser pane renders workspace HTML through <code>oc-preview://</code> with folder-scoped assets; agent artifacts open with one grant. Use it before the daemon or a new server.</li>
+    <li><strong>TUI:</strong> list artifacts with the API, open the URL in the system browser. Do not try to render HTML in the terminal.</li>
+    <li><strong>Phone:</strong> expose the OpenCode server through Tailscale Serve, or publish to a provider with a stable URL. Never put a password in the URL.</li>
+  </ul>
+
+  <h2>Gotchas</h2>
+
+  <ul>
+    <li><strong>Empty list?</strong> The location resolved elsewhere (often your home directory). Pass <code>location[directory]=$PWD</code>.</li>
+    <li><strong>404 on a relative asset?</strong> The file was not in the map, or the path is wrong. The view route serves only files under the artifact folder.</li>
+    <li><strong>Images broken?</strong> The local provider does not accept raw PNG bytes. Inline them or switch providers.</li>
+    <li><strong>Old link shows new content?</strong> That is the feature. If you need immutability, publish a new artifact per version.</li>
+    <li><strong>Scripts blocked?</strong> The CSP is <code>sandbox allow-scripts</code>. Inline scripts work; some browser APIs do not. Test the page.</li>
+    <li><strong>Auth prompt in the browser?</strong> The server password still applies. Use <code>opencode api</code>, the Desktop pane, or a paired session.</li>
+  </ul>
+
+  <h2>Checklist before you publish</h2>
+
+  <ul>
+    <li>Entry file is explicit.</li>
+    <li>Every asset is in the file map, or inlined.</li>
+    <li>Page works at 390 px wide.</li>
+    <li>No secrets, tokens, or private URLs in the HTML.</li>
+    <li>Title names the claim, not the file.</li>
+    <li>Revision block says what changed.</li>
+    <li>Artifact ID is pasted into the ticket or PR.</li>
+  </ul>
+
+  <p class="source">Sources: OpenCode v2.2.4 release notes; <code>packages/core/src/artifact.ts</code>; <code>packages/server/src/handlers/artifact.ts</code>; <code>packages/core/src/tool/plugin/artifact.ts</code>; <code>packages/protocol/src/groups/artifact.ts</code>; PR #63002 for the Desktop preview path. Artifacts are experimental; verify against your installed version.</p>
+
+  <div class="next">
+    <a href="../lessons/0001-the-artifact-loop.html"><strong>Back to lesson</strong><span>The artifact loop, with the exercise and quiz.</span></a>
+    <a href="../index.html"><strong>Course home</strong><span>Mission, lessons, and references.</span></a>
+  </div>
+
+</main>
+</body>
+</html>
