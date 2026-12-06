@@ -24,6 +24,7 @@
   },
   "default_agent": "ollama-dsv4f",
   "experimental": {
+    "artifacts": true,
     "image_generate": {
       "model": "opencode/gpt-image-2.5-sunburst"
     },
