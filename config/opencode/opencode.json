@@ -414,7 +414,6 @@
   ],
   "plugins": [
     "@slkiser/opencode-quota",
-    "./plugins/ntfy",
     "file://{env:HOME}/Projects/opencode-artifact-publish"
   ],
   "references": {

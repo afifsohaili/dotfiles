@@ -5,10 +5,10 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-# ntfy settings for the plugins/ntfy server plugin. The service password is owned
-# by the managed service in ~/.config/opencode/service.json; install.sh
-# provisions port 15001 and hostname 0.0.0.0 there. serve --service reads all
-# three, so no flags belong here.
+# Env for scheduled task reports (ntfy settings, OPENCODE_NTFY_URL) and other
+# machine-local values. The service password is owned by the managed service in
+# ~/.config/opencode/service.json; install.sh provisions port 15001 and hostname
+# 0.0.0.0 there. serve --service reads all three, so no flags belong here.
 EnvironmentFile=-%h/Projects/dotfiles/shell/shared/opencode.env
 # MCP children are spawned by bare command name (uv, npx). mise owns both, and
 # the systemd default PATH (/usr/local/bin:/usr/bin) contains neither, so the

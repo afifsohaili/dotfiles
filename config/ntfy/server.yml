@@ -1,4 +1,5 @@
-# Self-hosted ntfy for the OpenCode TUI plugin (config/opencode/plugins/ntfy).
+# Self-hosted ntfy for scheduled task reports (config/opencode/tasks/*.md).
+# Agent notifications come from OpenCode Desktop and Mobile, not this server.
 #
 # Tailnet only: binds loopback, exposed with
 #   tailscale serve --bg --http=15002 http://127.0.0.1:15002

@@ -122,6 +122,10 @@ does not need zsh at all.
 
 11. ntfy (self-hosted, tailnet only), from the AUR:
 
+   Scheduled task reports (for example `cntctus-seo-daily`) post here. Agent
+   notifications come from OpenCode Desktop and Mobile; ntfy is no longer part
+   of that path.
+
    Install `ntfysh-bin` (the binary is `/usr/bin/ntfy`). Do **not** install the
    AUR package named `ntfy` — that is a different project (dschep/ntfy).
 
@@ -151,10 +155,10 @@ does not need zsh at all.
    OPENCODE_NTFY_URL=http://<this-machine>.<tailnet>.ts.net:15001
    ```
 
-   `OPENCODE_NTFY_URL` is the click-through target, set per machine: it must be
-   reachable from whatever taps the notification (the phone). Use this machine's
-   tailnet MagicDNS URL, never another machine's. Unset => notifications carry
-   no click action.
+   `OPENCODE_NTFY_URL` builds the tap-through link in task reports, set per
+   machine: it must be reachable from whatever taps the notification (the
+   phone). Use this machine's tailnet MagicDNS URL, never another machine's.
+   Unset => reports carry no link.
 
    Leaving `OPENCODE_NTFY_SERVER` unset falls back to the public `https://ntfy.sh`.
 
@@ -176,7 +180,7 @@ does not need zsh at all.
 | opencode plugin deps | `config/opencode/package.json` is tracked; `node_modules` is not. Run `bun install` in `~/.config/opencode` after a fresh clone or config-tree move; `install.sh` does it when needed |
 | nvim under Omarchy | repo config replaces `omarchy-nvim`; re-link after Omarchy updates |
 | mailpit | `yay -S mailpit-bin`; `omarchy/systemd/mailpit.service` linked to `~/.config/systemd/user/`, enabled manually with `systemctl --user enable --now mailpit.service` |
-| ntfy | `yay -S ntfysh-bin` (binary `/usr/bin/ntfy`; AUR `ntfy` is a different project); `omarchy/systemd/ntfy.service` + `config/ntfy/server.yml`; loopback `:15002` exposed with `tailscale serve --bg --http=15002`; auth required |
+| ntfy | scheduled task reports; `yay -S ntfysh-bin` (binary `/usr/bin/ntfy`; AUR `ntfy` is a different project); `omarchy/systemd/ntfy.service` + `config/ntfy/server.yml`; loopback `:15002` exposed with `tailscale serve --bg --http=15002`; auth required |
 | shared server | the managed background service owns `0.0.0.0:15001` on both platforms; `install.sh` provisions port and hostname in `~/.config/opencode/service.json`. Tailnet clients reach `http://<host>:15001` directly, no serve (`install.sh` removes any stale mapping for 15001) |
 | hop | `shell/shared/hop.sh`, auto-sourced on both platforms; `hop push`/`hop pull` over the tailnet. Mac->g4 rides OpenSSH with `~/.ssh/id_ed25519_hex`; g4->Mac rides macOS Remote Login with `~/.ssh/id_ed25519` (`ssh-copy-id afifs-macbook-pro` once) |
 | hex annotate | `capture.folder` is `/var/tmp/opencode-hex` on both machines; `capture.routing.agentHost` is `g4`, so a send copies the bundle over SSH; g4 prunes old copies with `hex-captures-prune.timer` |

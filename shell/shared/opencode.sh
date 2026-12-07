@@ -1,4 +1,5 @@
-# Shared opencode env: ntfy settings and the tailnet URL helper.
+# Shared opencode env: ntfy settings for scheduled task reports and the tailnet
+# URL helper.
 # The 15001 server is the managed background service; its port, hostname, and
 # password live in ~/.config/opencode/service.json, provisioned by install.sh.
 # Nothing here needs to generate or export a server password.
@@ -12,8 +13,9 @@ if [[ -f "$OPENCODE_ENV_FILE" ]]; then
   set +a
 fi
 
-# Default URL for the shared server over the tailnet. Derived at runtime so no
-# MagicDNS hostname is committed to the public repo. Falls back to loopback.
+# Default URL for the shared server over the tailnet, used by task reports to
+# link back to their session. Derived at runtime so no MagicDNS hostname is
+# committed to the public repo. Falls back to loopback.
 _opencode_tailnet_url() {
   local dns=""
   if command -v tailscale >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then

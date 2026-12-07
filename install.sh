@@ -581,6 +581,8 @@ case "$(uname -s)" in
     say "      ssh-copy-id afifs-macbook-pro"
     say "    Mac -> g4 needs no keys (Tailscale SSH identity)."
     say "  - Self-hosted ntfy (tailnet only; bodies stay on this machine)."
+    say "    Used by scheduled task reports; agent notifications come from the"
+    say "    OpenCode Desktop and Mobile apps."
     say "    Install ntfysh-bin, NOT ntfy (AUR 'ntfy' is a different project):"
     say "      yay -S ntfysh-bin"
     say "      systemctl --user disable --now ntfy-client.service  # preset-enabled, no config"
