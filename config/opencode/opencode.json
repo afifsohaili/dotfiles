@@ -28,7 +28,7 @@
     "image_generate": {
       "model": "opencode/gpt-image-2.5-sunburst"
     },
-    "subagent_depth": 2,
+    "subagent_depth": 3,
     "policies": [
       {
         "action": "permission",
