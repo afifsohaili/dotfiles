@@ -1,6 +1,6 @@
 ---
 description: "Orchestrates work. Decomposes requests, dispatches workers in parallel, keeps the main thread clean, and reports only what the human must decide."
-mode: primary
+mode: all
 model: opencode-go/deepseek-v4.1-flash#max
 permissions:
   - action: edit
