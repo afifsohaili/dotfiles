@@ -43,11 +43,11 @@
 [apply]
   whitespace = nowarn
 [branch]
-  autosetupmerge = true
+	autoSetupMerge = simple
 [push]
   # 'git push' will push the current branch to its tracking branch
   # the usual default is to push all branches
-  default = upstream
+	default = current
 [core]
   autocrlf = false
   editor = nvim
