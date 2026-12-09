@@ -2,11 +2,11 @@
   {
     "plugin_id": "herdr-arrange",
     "name": "Arrange",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "min_herdr_version": "0.7.4",
     "description": "Rearrange panes from a popup: swap, re-split, resize, presets, cross-tab moves",
-    "manifest_path": "/Users/afifsohaili/.config/herdr/plugins/github/herdr-arrange-190165799434/herdr-plugin.toml",
-    "plugin_root": "/Users/afifsohaili/.config/herdr/plugins/github/herdr-arrange-190165799434",
+    "manifest_path": "/home/asohailik12/Projects/dotfiles/config/herdr/plugins/github/herdr-arrange-190165799434/herdr-plugin.toml",
+    "plugin_root": "/home/asohailik12/Projects/dotfiles/config/herdr/plugins/github/herdr-arrange-190165799434",
     "enabled": true,
     "platforms": [
       "macos",
@@ -76,9 +76,9 @@
       "kind": "github",
       "owner": "crierr",
       "repo": "herdr-arrange",
-      "resolved_commit": "69a5921ba9c8cc4de1788fe5251ebecf5d3278ac",
-      "managed_path": "/Users/afifsohaili/.config/herdr/plugins/github/herdr-arrange-190165799434",
-      "installed_unix_ms": 1788248201231
+      "resolved_commit": "1060f44c31569fc43283cef34f1710adb6ffdcaf",
+      "managed_path": "/home/asohailik12/.config/herdr/plugins/github/herdr-arrange-190165799434",
+      "installed_unix_ms": 1796818824570
     }
   },
   {
@@ -87,8 +87,8 @@
     "version": "0.3.0",
     "min_herdr_version": "0.7.4",
     "description": "Mirror each space's ordinal into a metadata token so the sidebar can show it.",
-    "manifest_path": "/Users/afifsohaili/.config/herdr/plugins/github/numbered-workspaces-b180d9d59454/herdr-plugin.toml",
-    "plugin_root": "/Users/afifsohaili/.config/herdr/plugins/github/numbered-workspaces-b180d9d59454",
+    "manifest_path": "/home/asohailik12/Projects/dotfiles/config/herdr/plugins/github/numbered-workspaces-b180d9d59454/herdr-plugin.toml",
+    "plugin_root": "/home/asohailik12/Projects/dotfiles/config/herdr/plugins/github/numbered-workspaces-b180d9d59454",
     "enabled": true,
     "platforms": [
       "linux",
@@ -137,8 +137,8 @@
       "owner": "abrose",
       "repo": "herdr-numbered-workspaces",
       "resolved_commit": "a204b92ddecf177d5ade2279e65cf193139762fb",
-      "managed_path": "/Users/afifsohaili/.config/herdr/plugins/github/numbered-workspaces-b180d9d59454",
-      "installed_unix_ms": 1786580213022
+      "managed_path": "/home/asohailik12/.config/herdr/plugins/github/numbered-workspaces-b180d9d59454",
+      "installed_unix_ms": 1796818885840
     }
   }
 ]
