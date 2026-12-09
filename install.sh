@@ -240,29 +240,41 @@ fi
 #    Sets LINK_FILES_CHANGED=1 when it creates or relinks anything, so the
 #    caller can skip daemon-reload/restart on an unchanged rerun.
 LINK_FILES_CHANGED=0
-link_files() {
-  local srcdir="$1" destdir="$2" name src dest backup
-  [ -d "$srcdir" ] || return 0
+# Link one path into place, moving anything already there aside. Kept separate
+# from link_files because Omarchy's config is a handful of single files in
+# directories that also hold machine-owned files, so the whole directory cannot
+# be linked.
+link_path() {
+  local src="$1" dest="$2" destdir backup
+  if [ ! -e "$src" ]; then
+    say "warn: $src does not exist; skipped $dest" >&2
+    return 0
+  fi
+  destdir="$(dirname "$dest")"
   if [ ! -d "$destdir" ]; then
     run mkdir -p "$destdir"
   fi
+
+  if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
+    say "already linked: $dest -> $src"
+    return 0
+  fi
+
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    backup="$dest.pre-dotfiles-$(date +%Y%m%d-%H%M%S)"
+    run mv "$dest" "$backup"
+  fi
+
+  run ln -s "$src" "$dest"
+  LINK_FILES_CHANGED=1
+}
+
+link_files() {
+  local srcdir="$1" destdir="$2" src
+  [ -d "$srcdir" ] || return 0
   for src in "$srcdir"/*; do
     [ -e "$src" ] || continue
-    name="$(basename "$src")"
-    dest="$destdir/$name"
-
-    if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
-      say "already linked: $dest -> $src"
-      continue
-    fi
-
-    if [ -e "$dest" ] || [ -L "$dest" ]; then
-      backup="$dest.pre-dotfiles-$(date +%Y%m%d-%H%M%S)"
-      run mv "$dest" "$backup"
-    fi
-
-    run ln -s "$src" "$dest"
-    LINK_FILES_CHANGED=1
+    link_path "$src" "$destdir/$(basename "$src")"
   done
 }
 
@@ -367,6 +379,12 @@ fi
 if [ "$(uname -s)" = "Linux" ]; then
   link_files "$DOTFILES/omarchy/bin" "$HOME/.local/bin"
   link_files "$DOTFILES/omarchy/systemd" "$HOME/.config/systemd/user"
+  # Omarchy rewrites these two with `mv`, which replaces a symlink with a plain
+  # file. Re-linking is what keeps the repo in charge; the post-update hook
+  # repeats it after every `omarchy update`.
+  link_files "$DOTFILES/omarchy/hooks/post-update.d" "$HOME/.config/omarchy/hooks/post-update.d"
+  link_path "$DOTFILES/omarchy/hypr/bindings.lua" "$HOME/.config/hypr/bindings.lua"
+  link_path "$DOTFILES/omarchy/omarchy-extensions/omarchy-menu.jsonc" "$HOME/.config/omarchy/extensions/omarchy-menu.jsonc"
 
   # Idempotent rerun: act only when a link, a setting, or the running port
   # changed. A restart kills running TUI sessions, so never do it for nothing.

@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# Re-link this repo after `omarchy update` or `omarchy reinstall configs`.
+#
+# Omarchy writes configs by moving a temp file over the target, and `mv`
+# replaces a symlink with a plain copy. Without this, the repo silently stops
+# being the source of truth after the first update that touches a linked file
+# (omarchy issue #17054). install.sh is idempotent and only rewrites what is
+# out of place, so a clean run costs nothing.
+#
+# Installed by install.sh as ~/.config/omarchy/hooks/post-update.d/relink-dotfiles.
+
+set -uo pipefail
+
+dotfiles="${DOTFILES:-$HOME/Projects/dotfiles}"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+log="$state_dir/post-update.log"
+
+mkdir -p "$state_dir"
+bash "$dotfiles/install.sh" >>"$log" 2>&1
+status=$?
+
+if [ "$status" -ne 0 ]; then
+  printf 'relink-dotfiles: install.sh exited %s; see %s\n' "$status" "$log" >&2
+fi
+
+exit "$status"
