@@ -1,0 +1,7 @@
+# Machines `hop` copies to. One hostname per line, `#` starts a comment.
+# This machine is skipped at runtime, so the same file is correct everywhere.
+#
+# Adding a machine: add its tailnet hostname here, then from every existing
+# machine run `ssh-copy-id <host>` so hop can reach it without a prompt.
+afifsohailig4
+afifs-macbook-pro
