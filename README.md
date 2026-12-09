@@ -50,64 +50,40 @@ mode `0600`.
 Omarchy runs bash as the login shell; the config loads from `~/.bashrc` and
 does not need zsh at all.
 
-1. Clone the repo to `~/Projects/dotfiles` (same path as macOS — the rc shim
-   hardcodes it).
-2. Install packages:
+Provisioning a machine is the `setup-omarchy` skill
+(`agents/skills/setup-omarchy/SKILL.md`): ordered steps, completion checks, and
+the per-machine values. Short version:
 
-   ```
-   omarchy-pkg-add neovim jq
-   mise use -g go@latest
-   ```
+1. `git clone git@github.com:afifsohaili/dotfiles.git ~/Projects/dotfiles`
+2. `omarchy-pkg-add neovim jq uv`, `mise use -g go@latest`, then herdr and
+   opencode v2 (not mise: that registry tracks v1 only), plus `mailpit-bin` and
+   `ntfysh-bin` from the AUR.
+3. `bash ~/Projects/dotfiles/install.sh` (add `--dry-run` to preview). It moves
+   an existing `~/.config/{opencode,herdr,nvim}` aside to
+   `*.pre-dotfiles-YYYYmmdd-HHMMSS` and links the repo copies.
+4. `herdr integration install opencode` **after** the installer: it writes into
+   the linked `~/.config/opencode`, so running it first puts those files in the
+   directory that gets moved aside.
+5. Fill `shell/shared/secrets.sh` and `shell/shared/opencode.env`, then enable
+   `opencode-server`, `mailpit`, and `ntfy`.
 
-   `go` is needed to build the herdr plugins; Omarchy ships `mise`, so it
-   manages Go rather than a system package.
+`install.sh` is re-runnable and only rewrites what is out of place.
 
-3. Install herdr:
+### Omarchy updates and config drift
 
-   ```
-   curl --proto '=https' --tlsv1.2 -fsSL https://herdr.dev/install.sh | sh
-   ```
+Omarchy writes configs with `mv`, which replaces a symlink with a plain file
+(omarchy#17054). That silently detaches the repo: the desktop keeps working,
+the repo stops tracking it. `install.sh` links
+`omarchy/hooks/post-update.d/relink-dotfiles`, so every `omarchy update`
+re-runs the installer and reports what it repaired in
+`~/.local/state/dotfiles/post-update.log`.
 
-4. Install opencode v2. **Not** via mise: the mise/aqua registry only tracks the
-   v1 zip releases. Use the AUR package (native `/usr/bin/opencode`) or the curl
-   installer:
-   ```
-   yay -S opencode-beta
-   # or
-   curl --proto '=https' --tlsv1.2 -fsSL https://opencode.ai/v2/install | bash
-   ```
-   If v1 was mise-managed, remove it so the v2 binary wins: `mise uninstall opencode`.
-5. Run the installer:
+`omarchy reinstall configs` resets configs and keeps your copy as
+`.bak.<timestamp>`; the next update repairs the links, or run `install.sh`
+yourself. Nvim is covered by the same run: this repo's config replaces
+`omarchy-nvim`, and `omarchy-nvim-refresh` may move the link aside.
 
-   ```
-   bash ~/Projects/dotfiles/install.sh
-   ```
-
-   It moves any existing `~/.config/{opencode,herdr,nvim}` aside to
-   `*.pre-dotfiles-YYYYmmdd-HHMMSS` and creates symlinks into this repo.
-6. Install herdr plugins and the opencode integration:
-
-   ```
-   herdr plugin install crierr/herdr-arrange
-   herdr plugin install abrose/herdr-numbered-workspaces
-   herdr integration install opencode
-   ```
-
-7. Fill `shell/shared/secrets.sh` with machine-local values. `install.sh`
-   creates it from `secrets.example` and keeps it gitignored and mode `0600`.
-
-8. Reload the shared-server unit after the repo slice lands:
-
-   ```
-   systemctl --user daemon-reload
-   systemctl --user restart opencode-server.service
-   ```
-
-9. Nvim: this repo's config replaces `omarchy-nvim`. After `omarchy reinstall
-   configs` or `omarchy-nvim-refresh`, Omarchy may move the symlink aside;
-   re-run `install.sh` to restore it.
-
-10. Mailpit (local email catcher, used by OpenCodeHub in dev), from the AUR:
+### Mailpit (local email catcher, used by OpenCodeHub in dev), from the AUR
 
    ```
    yay -S mailpit-bin
@@ -120,7 +96,7 @@ does not need zsh at all.
    also installs a system-scope `/usr/lib/systemd/system/mailpit.service` that
    binds `0.0.0.0`; leave it disabled.
 
-11. ntfy (self-hosted, tailnet only), from the AUR:
+### ntfy (self-hosted, tailnet only), from the AUR
 
    Scheduled task reports (for example `cntctus-seo-daily`) post here. Agent
    notifications come from OpenCode Desktop and Mobile; ntfy is no longer part
@@ -178,11 +154,15 @@ does not need zsh at all.
 | secrets | `shell/shared/secrets.sh` is gitignored; `install.sh` copies it from the tracked `shell/shared/secrets.example` and sets mode `0600` |
 | herdr plugins | not in the repo; reinstall with the `herdr plugin install` commands above |
 | opencode plugin deps | `config/opencode/package.json` is tracked; `node_modules` is not. Run `bun install` in `~/.config/opencode` after a fresh clone or config-tree move; `install.sh` does it when needed |
-| nvim under Omarchy | repo config replaces `omarchy-nvim`; re-link after Omarchy updates |
+| nvim under Omarchy | repo config replaces `omarchy-nvim`; `omarchy-nvim-refresh` may move the link aside, and the post-update hook restores it |
+| `~/.config/hypr/bindings.lua` | symlink to `$DOTFILES/omarchy/hypr/bindings.lua`; keybinding overrides, loaded after Omarchy defaults |
+| `~/.config/omarchy/extensions/omarchy-menu.jsonc` | symlink to `$DOTFILES/omarchy/omarchy-extensions/omarchy-menu.jsonc`; custom rows in `Super + Space` |
+| Omarchy config drift | `omarchy/hooks/post-update.d/relink-dotfiles` reruns `install.sh` after `omarchy update`, logging to `~/.local/state/dotfiles/post-update.log` |
+| new-machine setup | `agents/skills/setup-omarchy/SKILL.md`: ordered steps, end state, per-machine values |
 | mailpit | `yay -S mailpit-bin`; `omarchy/systemd/mailpit.service` linked to `~/.config/systemd/user/`, enabled manually with `systemctl --user enable --now mailpit.service` |
 | ntfy | scheduled task reports; `yay -S ntfysh-bin` (binary `/usr/bin/ntfy`; AUR `ntfy` is a different project); `omarchy/systemd/ntfy.service` + `config/ntfy/server.yml`; loopback `:15002` exposed with `tailscale serve --bg --http=15002`; auth required |
 | shared server | the managed background service owns `0.0.0.0:15001` on both platforms; `install.sh` provisions port and hostname in `~/.config/opencode/service.json`. Tailnet clients reach `http://<host>:15001` directly, no serve (`install.sh` removes any stale mapping for 15001) |
-| hop | `shell/shared/hop.sh`, auto-sourced on both platforms; `hop push`/`hop pull` over the tailnet. Mac->g4 rides OpenSSH with `~/.ssh/id_ed25519_hex`; g4->Mac rides macOS Remote Login with `~/.ssh/id_ed25519` (`ssh-copy-id afifs-macbook-pro` once) |
+| hop | `shell/shared/hop.sh`, auto-sourced on every platform; peers from `shell/shared/hop-peers`, local host skipped, `push` copies to all and `pull` takes the first hit. Mac->Linux rides `~/.ssh/id_ed25519_hex`; Mac gets `~/.ssh/id_ed25519`; Linux peers get `ssh-copy-id <host>` once |
 | hex annotate | `capture.folder` is `/var/tmp/opencode-hex` on both machines; `capture.routing.agentHost` is `g4`, so a send copies the bundle over SSH; g4 prunes old copies with `hex-captures-prune.timer` |
 
 ## OpenCode v2
@@ -259,32 +239,38 @@ plugin was removed: it scanned the multi-GB `opencode.db` inside the server
 process and stalled sessions under load. The skill points agents at the same DB
 and lets them run their own `sqlite3` queries, or build a smaller indexed copy.
 
-## hop (file transfers g4 <-> Mac)
+## hop (file transfers across machines)
 
-`shell/shared/hop.sh` defines `hop`; `shell/shared/*.sh` auto-sources on both
-platforms, so the same command exists on g4 and the Mac:
+`shell/shared/hop.sh` defines `hop`; `shell/shared/*.sh` auto-sources on every
+platform, so the same command exists on each machine:
 
 ```
-hop push <src> [dst]   # send to the other machine
-hop pull <src> [dst]   # fetch from the other machine
+hop push <src> [dst]   # send to every machine in the peer list
+hop pull <src> [dst]   # fetch from the first machine that has it
 ```
 
+- Peers come from `shell/shared/hop-peers`, one hostname per line. The same
+  file is correct everywhere: the local host is skipped at runtime.
+- Adding a machine: add its hostname there, commit, pull on the others, then
+  `ssh-copy-id <host>` from every existing machine.
+- `hop push` prints one line per peer and exits non-zero when any copy fails.
+- `hop pull` asks peers in file order and takes the first that has the path.
+- `HOP_HOST=<host> hop ...` targets a single machine.
 - `~/x` means "x under the home directory of whichever machine holds the
   file" (g4 `/home/afifsohaili`, macOS `/Users/afifsohaili`); absolute paths
   stay literal.
 - Without `dst` the copy lands at the same path it came from; with `dst` it
   renames or moves. Directories copy recursively.
-- The peer is picked by OS (Linux -> `afifs-macbook-pro`, Darwin ->
-  `afifsohailig4`), overridable with `HOP_HOST`.
 
-Auth differs per direction, by design:
+Auth rides ssh in every direction, with one separate key for the Mac:
 
 | Direction | Transport | Credential |
 | --- | --- | --- |
-| Mac -> g4 | OpenSSH on g4 (`sshd`) | `~/.ssh/id_ed25519_hex`, a dedicated no-passphrase key |
-| g4 -> Mac | macOS Remote Login (OpenSSH) | `~/.ssh/id_ed25519`, installed once with `ssh-copy-id afifs-macbook-pro` |
+| Mac -> any Linux peer | OpenSSH on the peer | `~/.ssh/id_ed25519_hex`, a dedicated no-passphrase key |
+| Linux -> Mac | macOS Remote Login (OpenSSH) | `~/.ssh/id_ed25519`, installed once with `ssh-copy-id afifs-macbook-pro` |
+| Linux -> Linux | OpenSSH on the peer | any key in the agent; install with `ssh-copy-id <host>` |
 
-Mac -> g4 must work without an agent: Hex's capture router calls
+Mac -> Linux must work without an agent: Hex's capture router calls
 `ssh -o BatchMode=yes` from a GUI app, so a passphrase key cannot be unlocked.
 `id_ed25519_hex` is separate for that reason, and `Host g4 afifsohailig4` pins
 it on the Mac. Tailscale SSH is off on g4 (`sudo tailscale set --ssh=false`):

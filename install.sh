@@ -568,8 +568,9 @@ case "$(uname -s)" in
     say "  - If opencode v2 was not installed yet, provision the service after:"
     say "      opencode service set port 15001"
     say "      opencode service set hostname 0.0.0.0"
-    say "  - hop (file transfers this Mac <-> g4): run ssh-copy-id afifs-macbook-pro"
-    say "    from g4 once so g4 can push here; Mac -> g4 needs no keys (Tailscale SSH)."
+    say "  - hop copies to every host in shell/shared/hop-peers. Add this Mac's"
+    say "    hostname there, then run ssh-copy-id afifs-macbook-pro from the other"
+    say "    machines once so they can push here."
     say "  - Reload your shell: source ~/.zshrc"
     ;;
   Linux)
@@ -595,9 +596,9 @@ case "$(uname -s)" in
     say "  - If opencode v2 was not installed yet, provision the service after:"
     say "      opencode service set port 15001"
     say "      opencode service set hostname 0.0.0.0"
-    say "  - hop (file transfers g4 <-> Mac): one-time key install on the Mac,"
-    say "      ssh-copy-id afifs-macbook-pro"
-    say "    Mac -> g4 needs no keys (Tailscale SSH identity)."
+    say "  - hop copies to every host in shell/shared/hop-peers. Add this machine's"
+    say "    hostname there, then run ssh-copy-id <this-host> from the others once."
+    say "    Mac -> Linux uses ~/.ssh/id_ed25519_hex; Linux -> Mac uses ~/.ssh/id_ed25519."
     say "  - Self-hosted ntfy (tailnet only; bodies stay on this machine)."
     say "    Used by scheduled task reports; agent notifications come from the"
     say "    OpenCode Desktop and Mobile apps."
@@ -626,7 +627,8 @@ case "$(uname -s)" in
     say "  - Shell config loads from ~/.bashrc (no zsh needed)."
     say "  - Fill shell/shared/secrets.sh (created from secrets.example above)."
     say "  - After 'omarchy reinstall configs' or 'omarchy-nvim-refresh', symlinks may be"
-    say "    moved aside. Re-run install.sh to restore them."
+    say "    moved aside. The post-update hook repairs them on the next update;"
+    say "    otherwise re-run install.sh."
     ;;
   *)
     say "Unknown OS ($(uname -s)): set up tools manually."
