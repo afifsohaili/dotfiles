@@ -1,0 +1,267 @@
+#!/bin/bash
+# omarchy-leapmotor: control and read the Leapmotor car from the Omarchy bar.
+#
+# Reads state from Mate's SQLite store (the poller writes one car frame per
+# poll; the last positions row IS the current snapshot) and sends commands
+# through Mate's local REST API. It never talks to the Leapmotor cloud
+# directly: one cloud session per account, and Mate owns it.
+#
+# omarchy:summary=Read and control the Leapmotor car via LeapMotor Mate
+# omarchy:args=status [--json] | lock | unlock | trunk open|close | find | ac auto|cool|vent|off | temp N | windows N | sunshade open|close | schedule-cool HH:MM | cancel-timed | timed-status
+# omarchy:examples=omarchy-leapmotor status | omarchy-leapmotor lock | omarchy-leapmotor ac cool | omarchy-leapmotor schedule-cool 13:00
+
+set -euo pipefail
+
+MATE_URL="${LEAPMOTOR_MATE_URL:-http://localhost:4000}"
+DB_PATH="${LEAPMOTOR_DB:-$HOME/Projects/leapmotor-mate/data/leapmotor_mate.db}"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/leapmotor"
+TIMED_FILE="$STATE_DIR/timed.json"
+TIMED_UNIT="leapmotor-climate"
+LOG_FILE="$STATE_DIR/scheduled.log"
+
+mkdir -p "$STATE_DIR"
+
+fail() {
+  echo "omarchy-leapmotor: $*" >&2
+  exit 1
+}
+
+# ---------------------------------------------------------------- helpers
+
+cmd() {
+  # Send one command to Mate. Prints the JSON response. Never called by
+  # `status`.
+  local name="$1"; shift
+  curl -s -m 45 -X POST -H 'Accept: application/json' "$MATE_URL/api/command/$name" "$@"
+}
+
+form() {
+  # POST a form field to an endpoint; prints the JSON (or the HTML fragment
+  # when Mate answers HTML, which these endpoints do for unknown callers).
+  local path="$1"; shift
+  curl -s -m 45 -X POST -H 'Accept: application/json' "$MATE_URL$path" "$@"
+}
+
+json_escape() {
+  python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))'
+}
+
+# ---------------------------------------------------------------- status
+
+read_state() {
+  [[ -r $DB_PATH ]] || fail "cannot read Mate database at $DB_PATH"
+  # Read-only URI so a running Mate is never disturbed, and -json for a
+  # parseable row. Columns used here are the web UI's own view columns.
+  sqlite3 -readonly "file:$DB_PATH?mode=ro" -json \
+    "SELECT recorded_at, frame_ts, soc, range_km, is_locked, charging, plug_connected,
+            climate_on, climate_cooling, climate_heating, climate_target_temp, fan_level,
+            gear, ready, security_active, windows_open_count, odometer_km, outside_temp,
+            inside_temp, remaining_charge_min
+       FROM positions ORDER BY id DESC LIMIT 1;"
+}
+
+state_age_seconds() {
+  # Seconds since the car's own clock stamped the frame; falls back to the
+  # host clock when the frame carries none. Mirrors what the web does.
+  python3 - "$1" <<'PY'
+import json, sys, time
+from datetime import datetime, timezone
+row = json.loads(sys.argv[1] or "[]")
+if not row:
+    print(-1); raise SystemExit
+r = row[0]
+ts = r.get("frame_ts")
+if ts:
+    print(max(0, int(time.time() - ts / 1000)))
+else:
+    try:
+        t = datetime.fromisoformat(str(r.get("recorded_at", "")).replace("Z", "+00:00"))
+        print(max(0, int(time.time() - t.timestamp())))
+    except Exception:
+        print(-1)
+PY
+}
+
+do_status() {
+  local as_json=0
+  [[ ${1:-} == "--json" ]] && as_json=1
+  local row age
+  row=$(read_state) || fail "no car frame in the database yet"
+  [[ $row == "[]" || -z $row ]] && fail "no car frame in the database yet"
+  age=$(state_age_seconds "$row")
+  if (( as_json )); then
+    STATE_ROW="$row" STATE_AGE="$age" python3 <<'PY'
+import json, os
+row = json.loads(os.environ["STATE_ROW"])[0]
+age = int(os.environ["STATE_AGE"])
+plug = row.get("plug_connected")
+charging = row.get("charging")
+if charging:
+    plug_text = "charging"
+elif plug in (1, 2, 3, 4, True):
+    plug_text = "plugged"
+else:
+    plug_text = "unplugged"
+print(json.dumps({
+    "ok": True,
+    "age_s": age,
+    "stale": age < 0 or age > 600,
+    "soc": row.get("soc"),
+    "range_km": row.get("range_km"),
+    "locked": None if row.get("is_locked") is None else bool(row.get("is_locked")),
+    "charging": bool(charging),
+    "plug": plug_text,
+    "climate_on": bool(row.get("climate_on")),
+    "climate_cooling": bool(row.get("climate_cooling")),
+    "climate_target_c": row.get("climate_target_temp"),
+    "fan": row.get("fan_level"),
+    "gear": row.get("gear") or "",
+    "parked": (row.get("gear") or "P") == "P",
+    "ready": None if row.get("ready") is None else bool(row.get("ready")),
+    "security_active": None if row.get("security_active") is None else bool(row.get("security_active")),
+    "windows_open": int(row.get("windows_open_count") or 0),
+    "odometer_km": row.get("odometer_km"),
+    "outside_c": row.get("outside_temp"),
+    "inside_c": row.get("inside_temp"),
+    "remaining_charge_min": row.get("remaining_charge_min"),
+    "recorded_at": row.get("recorded_at"),
+}))
+PY
+    return
+  fi
+  STATE_ROW="$row" STATE_AGE="$age" python3 <<'PY'
+import json, os
+row = json.loads(os.environ["STATE_ROW"])[0]
+age = int(os.environ["STATE_AGE"])
+lock = "locked" if row.get("is_locked") else ("UNLOCKED" if row.get("is_locked") is not None else "?")
+plug = "charging" if row.get("charging") else ("plugged" if row.get("plug_connected") in (1, 2, 3, 4, True) else "unplugged")
+clim = "off"
+if row.get("climate_cooling"):
+    clim = "cooling"
+elif row.get("climate_heating"):
+    clim = "heating"
+elif row.get("climate_on"):
+    clim = "on"
+age_text = "no clock" if age < 0 else f"{age}s ago"
+print(f"{row.get('soc')}%  {row.get('range_km')} km  {lock}  {plug}  climate {clim}  "
+      f"{row.get('gear') or '?'}  updated {age_text}")
+PY
+}
+
+# ---------------------------------------------------------------- commands
+
+do_command() {
+  local name="$1"
+  local response
+  response=$(cmd "$name") || fail "could not reach Mate at $MATE_URL"
+  timed_log "command $name -> $response"
+  echo "$response"
+}
+
+require_time() {
+  [[ ${1:-} =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || fail "time must be HH:MM (24h), got '${1:-}'"
+}
+
+require_temp() {
+  [[ ${1:-} =~ ^[0-9]+$ ]] && (( $1 >= 18 && $1 <= 32 )) || fail "temp must be 18..32, got '${1:-}'"
+}
+
+require_pct() {
+  [[ ${1:-} =~ ^[0-9]+$ ]] && (( $1 >= 0 && $1 <= 100 )) || fail "windows pct must be 0..100, got '${1:-}'"
+}
+
+# schedule-cool HH:MM — one-time fast-cooling start, run by systemd on this
+# machine (no cloud round-trip at schedule time; the car is not involved
+# until the job fires).
+do_schedule_cool() {
+  local at="${1:-}"
+  require_time "$at"
+  cancel_timed_quiet
+  # Seconds until the next occurrence of HH:MM, today or tomorrow.
+  local target now delta
+  target=$(date -d "today $at" +%s)
+  now=$(date +%s)
+  (( target <= now )) && target=$(date -d "tomorrow $at" +%s)
+  delta=$(( target - now ))
+  local unit="${TIMED_UNIT}-$(date +%s)"
+  systemd-run --user --unit="$unit" --on-active="${delta}s" \
+      --description="Leapmotor: fast cool at $at" \
+      "$0" run-scheduled cool "$at" >/dev/null 2>&1 \
+    || fail "could not create the systemd timer"
+  cat > "$TIMED_FILE" <<EOF
+{"at": "$at", "unit": "$unit", "scheduled_at": "$(date -Is)", "delta_s": $delta}
+EOF
+  echo "{\"ok\": true, \"at\": \"$at\", \"unit\": \"$unit\", \"in_s\": $delta}"
+}
+
+cancel_timed_quiet() {
+  [[ -f $TIMED_FILE ]] || return 0
+  local unit
+  unit=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("unit",""))' "$TIMED_FILE" 2>/dev/null || true)
+  if [[ -n $unit ]]; then
+    systemctl --user stop "$unit.timer" 2>/dev/null || true
+    systemctl --user reset-failed "$unit.service" 2>/dev/null || true
+  fi
+  rm -f "$TIMED_FILE"
+}
+
+do_cancel_timed() {
+  cancel_timed_quiet
+  echo '{"ok": true, "cancelled": true}'
+}
+
+timed_log() {
+  printf '%s %s\n' "$(date -Is)" "$*" >> "$LOG_FILE"
+}
+
+# The systemd unit calls this when the timer fires. It sends the command,
+# logs the answer, and clears the pending record.
+do_run_scheduled() {
+  local preset="$1" at="$2"
+  local response
+  if [[ $preset == "cool" ]]; then
+    response=$(cmd quick_cool 2>/dev/null) || response='{"ok": false, "error": "unreachable"}'
+  else
+    response='{"ok": false, "error": "unknown preset"}'
+  fi
+  timed_log "fired $preset at $at -> $response"
+  if python3 -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]).get("ok") else 1)' "$response" 2>/dev/null; then
+    omarchy notification send "Leapmotor" "Fast cooling sent at $at" --app-name "Leapmotor" 2>/dev/null || true
+  else
+    omarchy notification send "Leapmotor" "Fast cooling FAILED at $at" -u normal --app-name "Leapmotor" 2>/dev/null || true
+  fi
+  rm -f "$TIMED_FILE"
+}
+
+do_timed_status() {
+  if [[ -f $TIMED_FILE ]]; then
+    cat "$TIMED_FILE"
+  else
+    echo '{"pending": false}'
+  fi
+}
+
+# ---------------------------------------------------------------- dispatch
+
+case "${1:-status}" in
+  status)         do_status "${2:-}" ;;
+  lock)           do_command lock ;;
+  unlock)         do_command unlock ;;
+  trunk)          case "${2:-}" in open) do_command open_trunk;; close) do_command close_trunk;; *) fail "trunk open|close";; esac ;;
+  find)           do_command find_car ;;
+  ac)             case "${2:-}" in
+                    auto) do_command ac_on ;;
+                    cool) do_command quick_cool ;;
+                    vent) do_command quick_vent ;;
+                    off)  do_command ac_off ;;
+                    *)    fail "ac auto|cool|vent|off" ;;
+                  esac ;;
+  temp)           require_temp "${2:-}"; form /api/climate-temp -d "temp=${2}" ;;
+  windows)        require_pct "${2:-}"; form /api/windows -d "pct=${2}" ;;
+  sunshade)       case "${2:-}" in open) do_command open_sunshade;; close) do_command close_sunshade;; *) fail "sunshade open|close";; esac ;;
+  schedule-cool)  do_schedule_cool "${2:-}" ;;
+  cancel-timed)   do_cancel_timed ;;
+  timed-status)   do_timed_status ;;
+  run-scheduled)  do_run_scheduled "${2:-}" "${3:-}" ;;
+  *) fail "unknown command: ${1:-}" ;;
+esac

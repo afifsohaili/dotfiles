@@ -1,0 +1,71 @@
+#!/bin/bash
+# Confirmation flow for the Leapmotor hotkeys: check the state, ask before
+# sending, then report the result as an Omarchy notification. The actual
+# command goes through omarchy-leapmotor (single writer).
+#
+# omarchy:summary=Confirm and send a Leapmotor lock/unlock
+# omarchy:args=<lock|unlock>
+# omarchy:examples=omarchy-leapmotor-confirm lock
+
+set -uo pipefail
+
+action="${1:-}"
+case "$action" in
+  lock)   label="Lock the car" ;;
+  unlock) label="Unlock the car" ;;
+  *) echo "usage: omarchy-leapmotor-confirm <lock|unlock>" >&2; exit 1 ;;
+esac
+
+notify() {
+  omarchy notification send "Leapmotor" "$1" --app-name "Leapmotor" >/dev/null 2>&1 || true
+}
+
+# Skip pointless commands: a lock on a locked car (or unlock on an unlocked
+# one) only burns a cloud session and the server's 10 s cooldown. The state
+# is trusted only when fresh; stale data still goes to the confirm menu.
+fresh_state() {
+  local raw
+  raw=$(omarchy-leapmotor status --json 2>/dev/null || true)
+  python3 - "$raw" <<'PY' 2>/dev/null || echo unknown
+import json, sys
+try:
+    d = json.loads(sys.argv[1])
+    if d.get("stale") is True or d.get("locked") is None:
+        print("stale")
+    else:
+        print("locked" if d["locked"] else "unlocked")
+except Exception:
+    print("unknown")
+PY
+}
+
+state=$(fresh_state)
+if [[ $state == "locked" && $action == "lock" ]]; then
+  notify "Already locked"
+  exit 0
+fi
+if [[ $state == "unlocked" && $action == "unlock" ]]; then
+  notify "Already unlocked"
+  exit 0
+fi
+
+# Cancel sits first so a stray Enter cancels rather than sends.
+choice=$(omarchy menu select "$label?" "Cancel" "$label" -- --width 320 2>/dev/null) || exit 0
+[[ $choice == "$label" ]] || exit 0
+
+result=$(omarchy-leapmotor "$action" 2>/dev/null || true)
+msg=$(python3 - "$result" <<'PY'
+import json, sys
+try:
+    d = json.loads(sys.argv[1])
+except Exception:
+    print("No answer from Mate")
+    raise SystemExit
+if d.get("ok"):
+    print({"accepted_unconfirmed": "Sent · unconfirmed",
+           "pending": "Sent · still running"}.get(d.get("status", "done"), "Sent"))
+else:
+    print(str(d.get("error") or "Failed")[:80])
+PY
+)
+notify "$msg"

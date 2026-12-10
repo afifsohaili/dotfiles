@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "local.leapmotor",
+  "name": "Leapmotor",
+  "version": "1.0.0",
+  "author": "afifsohaili",
+  "description": "Leapmotor car in the bar: lock state at a glance, click for status, quick actions, climate, windows, timed fast cooling and a link to the Mate web UI.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Leapmotor.qml"
+  },
+  "barWidget": {
+    "displayName": "Leapmotor",
+    "description": "Car status and control; click for the panel",
+    "category": "System",
+    "defaultSection": "right",
+    "allowMultiple": false
+  }
+}

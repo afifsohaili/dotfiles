@@ -237,8 +237,9 @@ fi
 #    the systemd units -> ~/.config/systemd/user. Also restores links that
 #    `omarchy reinstall configs` may have moved aside.
 #
-#    Sets LINK_FILES_CHANGED=1 when it creates or relinks anything, so the
-#    caller can skip daemon-reload/restart on an unchanged rerun.
+#    Sets LINK_FILES_CHANGED=1 when it creates or relinks anything. Only the
+#    systemd unit directory can require a daemon-reload/restart; callers must
+#    capture that after linking `systemd`, not after bin/config links.
 LINK_FILES_CHANGED=0
 # Link one path into place, moving anything already there aside. Kept separate
 # from link_files because Omarchy's config is a handful of single files in
@@ -378,19 +379,25 @@ fi
 
 if [ "$(uname -s)" = "Linux" ]; then
   link_files "$DOTFILES/omarchy/bin" "$HOME/.local/bin"
+  # Capture only unit changes: bin/config links do not need the service bounced.
+  LINK_FILES_CHANGED=0
   link_files "$DOTFILES/omarchy/systemd" "$HOME/.config/systemd/user"
+  SYSTEMD_UNITS_CHANGED=$LINK_FILES_CHANGED
   # Omarchy rewrites these two with `mv`, which replaces a symlink with a plain
   # file. Re-linking is what keeps the repo in charge; the post-update hook
   # repeats it after every `omarchy update`.
   link_files "$DOTFILES/omarchy/hooks/post-update.d" "$HOME/.config/omarchy/hooks/post-update.d"
   link_path "$DOTFILES/omarchy/hypr/bindings.lua" "$HOME/.config/hypr/bindings.lua"
   link_path "$DOTFILES/omarchy/omarchy-extensions/omarchy-menu.jsonc" "$HOME/.config/omarchy/extensions/omarchy-menu.jsonc"
+  # The bar layout is part of the setup: it is what enables the linked local
+  # widgets (Caffeinate, Leapmotor) and keeps the same bar on every machine.
+  link_path "$DOTFILES/omarchy/shell.json" "$HOME/.config/omarchy/shell.json"
 
   # Idempotent rerun: act only when a link, a setting, or the running port
   # changed. A restart kills running TUI sessions, so never do it for nothing.
   # Every restart is preceded by daemon-reload: systemd serves a cached copy of
   # the unit until then, so a restart alone can relaunch the old argv.
-  if [ "$LINK_FILES_CHANGED" -eq 1 ] || [ "$OPENCODE_SERVICE_CHANGED" -eq 1 ] || [ "$OPENCODE_SERVICE_DRIFT" -eq 1 ]; then
+  if [ "$SYSTEMD_UNITS_CHANGED" -eq 1 ] || [ "$OPENCODE_SERVICE_CHANGED" -eq 1 ] || [ "$OPENCODE_SERVICE_DRIFT" -eq 1 ]; then
     if [ "$OPENCODE_SERVICE_DRIFT" -eq 1 ]; then
       say "opencode: service is ${OPENCODE_SERVICE_URL:-not running}, expected $OPENCODE_SERVICE_HOSTNAME:$OPENCODE_SERVICE_PORT; restarting"
       # The unit delegates to any registered service and exits 0, so a
@@ -441,8 +448,9 @@ if [ "$(uname -s)" = "Linux" ]; then
 
   # Shell plugins (e.g. local.caffeinate) are directories, not single files.
   # Symlink each plugin dir into the Omarchy plugin path, then rescan so the
-  # shell picks them up without a restart. The shell watches plugin code for
-  # changes, so a rescan is enough.
+  # shell picks them up without a restart. A bar widget is enabled by its id
+  # appearing in shell.json's bar layout (linked above), so the rescan both
+  # discovers and enables it; no `omarchy plugin enable` call is needed.
   if [ -d "$DOTFILES/omarchy/plugins" ]; then
     plugins_dest="$HOME/.config/omarchy/plugins"
     plugins_linked=0

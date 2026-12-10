@@ -43,3 +43,11 @@ assert_contains "$out" "$home/.config/omarchy/extensions/omarchy-menu.jsonc" \
   "links the menu extension into ~/.config/omarchy/extensions"
 assert_contains "$out" "$home/.config/omarchy/hooks/post-update.d" \
   "links the hook directory into ~/.config/omarchy/hooks"
+assert_contains "$out" "omarchy/shell.json" \
+  "plans the shell.json link"
+assert_contains "$out" "$home/.config/omarchy/shell.json" \
+  "links the bar layout into ~/.config/omarchy"
+assert_contains "$out" "omarchy/plugins/local.leapmotor" \
+  "plans the Leapmotor plugin link"
+assert_contains "$out" "omarchy/bin/omarchy-leapmotor" \
+  "plans the Leapmotor CLI link"
