@@ -1,0 +1,15 @@
+[Unit]
+Description=Switch the monitor to 1440p while a WayVNC client is connected
+Documentation=man:wayvnc(1)
+After=wayvnc.service graphical-session.target
+Wants=wayvnc.service
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/wayvnc-display-mode
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

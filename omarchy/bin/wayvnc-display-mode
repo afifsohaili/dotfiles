@@ -1,0 +1,122 @@
+#!/bin/bash
+# Switches the active monitor to 1440p while a WayVNC client is connected.
+# Restores the saved mode on the last disconnect; state lives in XDG_RUNTIME_DIR.
+set -u
+
+MONITOR="${WAYVNC_DISPLAY_MONITOR:-}"
+LOW_MODE="${WAYVNC_DISPLAY_LOW_MODE:-2560x1440@59.951}"
+LOW_SCALE="${WAYVNC_DISPLAY_LOW_SCALE:-1.6}"
+HYPRCTL="${WAYVNC_DISPLAY_HYPRCTL:-hyprctl}"
+WLRRANDR="${WAYVNC_DISPLAY_WLRRANDR:-wlr-randr}"
+WAYVNCCTL="${WAYVNC_DISPLAY_WAYVNCCTL:-wayvncctl}"
+STATE_FILE="${WAYVNC_DISPLAY_STATE:-${XDG_RUNTIME_DIR:-/tmp}/wayvnc-display-mode.state}"
+
+log() {
+  printf 'wayvnc-display-mode: %s\n' "$*"
+}
+
+monitors() {
+  "$HYPRCTL" monitors all -j
+}
+
+monitor_json() {
+  monitors | jq -c --arg name "$MONITOR" '.[] | select(.name == $name)'
+}
+
+resolve_monitor() {
+  [[ -n $MONITOR ]] && return 0
+  MONITOR=$(monitors | jq -r 'map(select(.disabled == false and .mirrorOf == "none")) | first | .name // empty')
+  [[ -n $MONITOR ]]
+}
+
+apply_output() {
+  local mode=$1 scale=$2 position=$3 out
+  out=$("$WLRRANDR" --output "$MONITOR" --mode "$mode" --scale "$scale" --pos "$position" 2>&1)
+  [[ -z $out ]] || log "wlr-randr: $out"
+}
+
+save_state() {
+  local state
+  state=$(monitor_json | jq -c '{mode: "\(.width)x\(.height)@\(.refreshRate)", scale: .scale, position: "\(.x),\(.y)"}')
+  printf '%s\n' "$state" > "$STATE_FILE"
+}
+
+restore_state() {
+  [[ -f $STATE_FILE ]] || return 0
+  local mode scale position
+  mode=$(jq -r '.mode // empty' "$STATE_FILE")
+  scale=$(jq -r '.scale // empty' "$STATE_FILE")
+  position=$(jq -r '.position // empty' "$STATE_FILE")
+  position=${position//x/,}
+  if [[ -z $mode || -z $scale || -z $position ]]; then
+    log "discarding malformed state"
+    rm -f "$STATE_FILE"
+    return 1
+  fi
+  apply_output "$mode" "$scale" "$position"
+  rm -f "$STATE_FILE"
+  log "restored $MONITOR to $mode (scale $scale)"
+}
+
+client_count() {
+  local count
+  count=$("$WAYVNCCTL" -j client-list 2>/dev/null | jq 'length' 2>/dev/null)
+  [[ $count =~ ^[0-9]+$ ]] && printf '%s\n' "$count" || printf '0\n'
+}
+
+handle_count() {
+  local count=$1
+  if (( count > 0 )); then
+    [[ -f $STATE_FILE ]] && return 0
+    resolve_monitor || {
+      log "no active monitor"
+      return 1
+    }
+    save_state
+    [[ -s $STATE_FILE ]] || {
+      log "cannot read monitor state"
+      return 1
+    }
+    apply_output "$LOW_MODE" "$LOW_SCALE" "$(jq -r .position "$STATE_FILE")"
+    log "client connected: $MONITOR -> $LOW_MODE"
+  else
+    restore_state
+  fi
+}
+
+startup() {
+  resolve_monitor || true
+  local count
+  count=$(client_count)
+  if (( count > 0 )); then
+    [[ -f $STATE_FILE ]] || handle_count "$count"
+  else
+    restore_state
+  fi
+}
+
+event_loop() {
+  "$WAYVNCCTL" -w -r -j event-receive | while IFS= read -r line; do
+    local method count
+    method=$(jq -r '.method // empty' <<<"$line" 2>/dev/null)
+    case $method in
+      client-connected | client-disconnected)
+        count=$(jq -r '.params.connection_count // empty' <<<"$line" 2>/dev/null)
+        if [[ $count =~ ^[0-9]+$ ]]; then
+          log "$method (count=$count)"
+          handle_count "$count"
+        fi
+        ;;
+    esac
+  done
+}
+
+case "${1:-}" in
+  --startup) startup ;;
+  --event) handle_count "${2:?missing connection count}" ;;
+  --help | -h) sed -n '2,3p' "$0" ;;
+  *)
+    startup
+    event_loop
+    ;;
+esac
