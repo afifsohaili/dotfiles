@@ -388,6 +388,7 @@ if [ "$(uname -s)" = "Linux" ]; then
   # repeats it after every `omarchy update`.
   link_files "$DOTFILES/omarchy/hooks/post-update.d" "$HOME/.config/omarchy/hooks/post-update.d"
   link_path "$DOTFILES/omarchy/hypr/bindings.lua" "$HOME/.config/hypr/bindings.lua"
+  link_path "$DOTFILES/omarchy/hypr/input.lua" "$HOME/.config/hypr/input.lua"
   link_path "$DOTFILES/omarchy/omarchy-extensions/omarchy-menu.jsonc" "$HOME/.config/omarchy/extensions/omarchy-menu.jsonc"
   # The bar layout is part of the setup: it is what enables the linked local
   # widgets (Caffeinate, Leapmotor) and keeps the same bar on every machine.

@@ -3,8 +3,8 @@
 # Tests that install.sh links the Omarchy desktop config and the post-update
 # hook into place.
 #
-# Covers: hypr/bindings.lua, omarchy-extensions/omarchy-menu.jsonc, and
-# omarchy/hooks/post-update.d. These four live outside the config trees that
+# Covers: hypr/bindings.lua, hypr/input.lua, omarchy-extensions/omarchy-menu.jsonc,
+# and omarchy/hooks/post-update.d. These live outside the config trees that
 # install.sh linked originally, so a fresh machine silently lost them.
 #
 # Runs install.sh with --dry-run and a throwaway HOME, so nothing on this
@@ -33,12 +33,19 @@ out="$(
 
 assert_contains "$out" "omarchy/hypr/bindings.lua" \
   "plans the hypr bindings link"
+assert_contains "$out" "omarchy/hypr/input.lua" \
+  "plans the hypr input link"
 assert_contains "$out" "omarchy-extensions/omarchy-menu.jsonc" \
   "plans the Omarchy menu extension link"
 assert_contains "$out" "hooks/post-update.d" \
   "plans the post-update hook link"
 assert_contains "$out" "$home/.config/hypr/bindings.lua" \
   "links bindings.lua into ~/.config/hypr"
+assert_contains "$out" "$home/.config/hypr/input.lua" \
+  "links input.lua into ~/.config/hypr"
+input_lua="$HERE/../../omarchy/hypr/input.lua"
+assert_contains "$(cat "$input_lua")" 'kb_options = "caps:escape"' \
+  "tracked input.lua maps Caps Lock to Escape"
 assert_contains "$out" "$home/.config/omarchy/extensions/omarchy-menu.jsonc" \
   "links the menu extension into ~/.config/omarchy/extensions"
 assert_contains "$out" "$home/.config/omarchy/hooks/post-update.d" \
