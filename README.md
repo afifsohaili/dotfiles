@@ -183,6 +183,20 @@ OpenCode Desktop is a separate GUI package: the Brewfile cask
 Linux package depends on the same-version `opencode` CLI and installs the
 `ai.opencode.desktop` launcher.
 
+### Secret entry
+
+A local copy of `opencode-blindfold` 0.5.1 in
+`config/opencode/plugins/blindfold-local` lets the agent use API keys without
+reading them. Secrets are memory-only, and the copy also scrubs shell capture
+files after each command; live terminal output while a command runs is still
+visible. The TUI uses the masked dialog in
+`config/opencode/plugins/blindfold-masked`; the package's own unmasked TUI
+prompt is disabled in `cli.json`. Desktop uses the local copy's masked dialog.
+Code Mode gets the value in running code; shell commands get it only when they
+name it, with approval. On Android, use Termius and the TUI; the mobile app
+cannot load plugin dialogs. The `secrets` skill teaches the agent the safe
+commands.
+
 The shared server on port 15001 is OpenCode's managed background service.
 `install.sh` provisions its port (`15001`) and hostname (`0.0.0.0`) in
 `~/.config/opencode/service.json`; `opencode serve --service` reads both. Each

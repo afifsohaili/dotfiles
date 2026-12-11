@@ -1,0 +1,13 @@
+{
+  "name": "blindfold-local",
+  "version": "0.5.1",
+  "description": "Local copy of opencode-blindfold 0.5.1 with shell capture scrubbing.",
+  "type": "module",
+  "main": "./server.js",
+  "exports": {
+    ".": "./server.js",
+    "./rpc": "./rpc.js",
+    "./gui-experimental": "./gui-experimental.cjs"
+  },
+  "license": "MIT"
+}

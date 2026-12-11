@@ -414,7 +414,8 @@
   ],
   "plugins": [
     "@slkiser/opencode-quota",
-    "file://{env:HOME}/Projects/opencode-artifact-publish"
+    "file://{env:HOME}/Projects/opencode-artifact-publish",
+    "./plugins/blindfold-local"
   ],
   "references": {
     "dotfiles": {

@@ -35,6 +35,8 @@
     "sound": false
   },
   "plugins": [
+    "-blindfold",
+    "./plugins/blindfold-masked",
     "./herdr-opencode"
   ],
   "tabs": {

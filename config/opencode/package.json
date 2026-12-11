@@ -1,7 +1,10 @@
 {
   "dependencies": {
-    "@opencode/plugin": "2.0.24",
     "@opencode-ai/plugin": "1.18.32",
-    "opencode-tasks": "0.5.3"
+    "@opencode/plugin": "2.0.24",
+    "@opentui/core": "^0.9.17",
+    "@opentui/solid": "^0.9.17",
+    "opencode-tasks": "0.5.3",
+    "solid-js": "1.9.15"
   }
 }
