@@ -15,7 +15,8 @@
    herdr (`brew install herdr`), then `herdr integration install opencode`.
    bun (`brew install oven-sh/bun/bun`) installs the opencode plugin
    dependencies; run `cd ~/.config/opencode && bun install` (or let `install.sh`
-   do it) so the local plugins load.
+   do it) so the local plugins load. OpenCode Desktop is the Brewfile cask
+   `opencode-desktop`, so `brew bundle` installs it with the rest.
 8. Load `source $HOME/Projects/dotfiles/init.zsh` to .zshrc
 
 `install.sh` automates steps 4-8 and links the repo-owned `~/.config` trees. It
@@ -55,9 +56,10 @@ Provisioning a machine is the `setup-omarchy` skill
 the per-machine values. Short version:
 
 1. `git clone git@github.com:afifsohaili/dotfiles.git ~/Projects/dotfiles`
-2. `omarchy-pkg-add neovim jq uv`, `mise use -g go@latest`, then herdr and
-   opencode v2 (not mise: that registry tracks v1 only), plus `mailpit-bin` and
-   `ntfysh-bin` from the AUR.
+2. `omarchy-pkg-add neovim jq uv opencode-desktop`, `mise use -g go@latest`,
+   then herdr, plus `mailpit-bin` and `ntfysh-bin` from the AUR.
+   `opencode-desktop` pulls the matching `opencode` v2 CLI from the omarchy
+   repo; do not install opencode from mise, that registry tracks v1 only.
 3. `bash ~/Projects/dotfiles/install.sh` (add `--dry-run` to preview). It moves
    an existing `~/.config/{opencode,herdr,nvim}` aside to
    `*.pre-dotfiles-YYYYmmdd-HHMMSS` and links the repo copies.
@@ -162,6 +164,7 @@ yourself. Nvim is covered by the same run: this repo's config replaces
 | mailpit | `yay -S mailpit-bin`; `omarchy/systemd/mailpit.service` linked to `~/.config/systemd/user/`, enabled manually with `systemctl --user enable --now mailpit.service` |
 | ntfy | scheduled task reports; `yay -S ntfysh-bin` (binary `/usr/bin/ntfy`; AUR `ntfy` is a different project); `omarchy/systemd/ntfy.service` + `config/ntfy/server.yml`; loopback `:15002` exposed with `tailscale serve --bg --http=15002`; auth required |
 | shared server | the managed background service owns `0.0.0.0:15001` on both platforms; `install.sh` provisions port and hostname in `~/.config/opencode/service.json`. Tailnet clients reach `http://<host>:15001` directly, no serve (`install.sh` removes any stale mapping for 15001) |
+| OpenCode Desktop | macOS: Brewfile cask `opencode-desktop`; Linux: `opencode-desktop` from the omarchy repo, which pulls the matching `opencode` CLI. The package ships the `ai.opencode.desktop` launcher |
 | hop | `shell/shared/hop.sh`, auto-sourced on every platform; peers from `shell/shared/hop-peers`, local host skipped, `push` copies to all and `pull` takes the first hit. Mac->Linux rides `~/.ssh/id_ed25519_hex`; Mac gets `~/.ssh/id_ed25519`; Linux peers get `ssh-copy-id <host>` once |
 | hex annotate | `capture.folder` is `/var/tmp/opencode-hex` on both machines; `capture.routing.agentHost` is `g4`, so a send copies the bundle over SSH; g4 prunes old copies with `hex-captures-prune.timer` |
 
@@ -174,6 +177,11 @@ Platform-specific permission rules are merged into the one file; the old
 Omarchy-only MCP servers are injected by a Linux-gated plugin in
 `config/opencode/plugins/cua-driver.ts`, so the shared `opencode.json` stays
 Mac-clean and no platform-specific config file is needed.
+
+OpenCode Desktop is a separate GUI package: the Brewfile cask
+`opencode-desktop` on macOS, `omarchy-pkg-add opencode-desktop` on Linux. The
+Linux package depends on the same-version `opencode` CLI and installs the
+`ai.opencode.desktop` launcher.
 
 The shared server on port 15001 is OpenCode's managed background service.
 `install.sh` provisions its port (`15001`) and hostname (`0.0.0.0`) in

@@ -285,6 +285,8 @@ cask "google-chrome"
 cask "iterm2"
 # Multi-platform web browser
 cask "microsoft-edge"
+# AI coding agent desktop client
+cask "opencode-desktop"
 # Control your tools with a few keystrokes
 cask "raycast"
 # Move and resize windows using keyboard shortcuts or snap areas

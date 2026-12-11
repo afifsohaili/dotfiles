@@ -16,7 +16,7 @@ Check every box in step 8. Do not stop early.
 - [ ] `~/Projects/dotfiles` on `master`, `git status` clean
 - [ ] `install.sh` ran; no `warn:` line that still matters
 - [ ] links resolve into the repo: `~/.config/{opencode,herdr,nvim}`, `~/.gitconfig`, `~/.config/hypr/bindings.lua`, `~/.config/omarchy/extensions/omarchy-menu.jsonc`, `~/.config/omarchy/hooks/post-update.d/relink-dotfiles`
-- [ ] `command -v nvim jq uv go herdr opencode bun` prints six paths
+- [ ] `command -v nvim jq uv go herdr opencode opencode-desktop bun` prints seven paths
 - [ ] `opencode service status` reports `0.0.0.0:15001`
 - [ ] `hop`, `oc`, `oc-project`, `starship` work in a new login shell
 - [ ] `shell/shared/secrets.sh` and `shell/shared/opencode.env` hold this machine's values
@@ -54,18 +54,17 @@ Completion: `test -x ~/Projects/dotfiles/install.sh` exits 0.
 ## 3. Packages and tools
 
 ```
-omarchy-pkg-add neovim jq uv
+omarchy-pkg-add neovim jq uv opencode-desktop
 mise use -g go@latest
 yay -S mailpit-bin ntfysh-bin
 curl --proto '=https' --tlsv1.2 -fsSL https://herdr.dev/install.sh | sh
-curl --proto '=https' --tlsv1.2 -fsSL https://opencode.ai/v2/install | bash
 ```
 
 - `uv` runs the websearch MCP server; `go` builds the herdr plugins.
-- opencode v2 is not from mise: that registry tracks v1 only. Drop an old one with `mise uninstall opencode` so the v2 binary wins.
+- `opencode-desktop` is the GUI and pulls the matching `opencode` v2 CLI from the omarchy repo. Do not install opencode from mise: that registry tracks v1 only. Drop an old one with `mise uninstall opencode` so the packaged v2 binary wins.
 - `ntfysh-bin` installs `/usr/bin/ntfy`. AUR `ntfy` is a different project.
 
-Completion: `command -v nvim jq uv go herdr opencode` prints six paths.
+Completion: `command -v nvim jq uv go herdr opencode opencode-desktop` prints seven paths.
 
 ## 4. Install config
 
