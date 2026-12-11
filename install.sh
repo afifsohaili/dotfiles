@@ -134,6 +134,23 @@ for rel in "skills" ".skill-lock.json" "marketing-skills"; do
   run ln -s "$src" "$dest"
 done
 
+# 1b-ter. Other agents (Claude and peers) read the global contract from
+#     ~/.agents/AGENTS.md. The repo copy under config/opencode is canonical;
+#     link it here so a second copy cannot silently drift.
+src="$DOTFILES/config/opencode/AGENTS.md"
+dest="$HOME/.agents/AGENTS.md"
+
+if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
+  say "already linked: $dest -> $src"
+else
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    backup="$dest.pre-dotfiles-$(date +%Y%m%d-%H%M%S)"
+    run mv "$dest" "$backup"
+  fi
+
+  run ln -s "$src" "$dest"
+fi
+
 # 1b-bis. `npx skills` reads its lock from $XDG_STATE_HOME/skills when that
 #     variable is set, and from ~/.agents otherwise. Link the XDG path too so
 #     both spellings resolve to the repo copy; macOS leaves XDG_STATE_HOME
