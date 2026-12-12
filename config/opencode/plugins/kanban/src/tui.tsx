@@ -325,6 +325,23 @@ function Board(props: { ctx: Context; directory: string; width: number; focused:
   )
 }
 
+function RouteBoard(props: { ctx: Context; directory: string }) {
+  const [width, setWidth] = createSignal(props.ctx.renderer.width)
+  const onResize = () => setWidth(props.ctx.renderer.width)
+  props.ctx.renderer.on("resize", onResize)
+  onCleanup(() => props.ctx.renderer.off("resize", onResize))
+
+  return (
+    <Board
+      ctx={props.ctx}
+      directory={props.directory}
+      width={width()}
+      focused={true}
+      close={() => props.ctx.ui.router.navigate({ type: "home" })}
+    />
+  )
+}
+
 export default Plugin.define({
   id: "kanban.tui",
   setup(ctx) {
@@ -348,15 +365,7 @@ export default Plugin.define({
 
     const disposeRoute = ctx.ui.router.register({
       name: "kanban.board",
-      render: () => (
-        <Board
-          ctx={ctx}
-          directory={directory}
-          width={ctx.renderer.width}
-          focused={true}
-          close={() => ctx.ui.router.navigate({ type: "home" })}
-        />
-      ),
+      render: () => <RouteBoard ctx={ctx} directory={directory} />,
     })
 
     const disposePanel = ctx.ui.slot({
