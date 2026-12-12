@@ -57,10 +57,11 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 
 ## Verification
 
-- `bun test` in `config/opencode/plugins/kanban`: 20 pass, 0 fail.
+- `bun test` in `config/opencode/plugins/kanban`: 21 pass, 0 fail.
 - `bunx tsc --noEmit -p plugins/kanban/tsconfig.json`: clean.
 - `curl http://127.0.0.1:7777/api/projects`: returns registered projects.
 - Tool loop: `kanban_board` → `kanban_next` → `kanban_start` → `kanban_progress` → `kanban_finish` moved KB-1 to Review.
+- `kanban_next` returns `No open tickets` when the only open ticket is in Review; fixed in `4a84e01`.
 - TUI: `/board` renders five columns; `n` creates a ticket; `m` moves it; `p` switches project; `d` toggles detail; `Esc` returns home.
 - Browser: `http://127.0.0.1:7777/#dotfiles` renders the board and the activity feed; verified with the browse MCP.
 - Tool create: `kanban_create` created KB-3 with a checklist and label, then the ticket was removed.
