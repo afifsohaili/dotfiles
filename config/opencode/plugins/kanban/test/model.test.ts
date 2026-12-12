@@ -96,6 +96,22 @@ describe("nextTask", () => {
     expect(nextTask(withoutDoing)?.id).toBe("KB-1")
   })
 
+  test("does not pick a review ticket just because it is assigned to opencode", () => {
+    const review = task({
+      id: "KB-6",
+      title: "Waiting for review",
+      column: "review",
+      assignee: "opencode",
+      priority: "urgent",
+      pos: 0,
+    })
+    const withoutDoing = {
+      ...board,
+      tasks: [...board.tasks.filter((item) => item.column !== "doing"), review],
+    }
+    expect(nextTask(withoutDoing)?.id).toBe("KB-1")
+  })
+
   test("skips done, closed and human-only tickets", () => {
     const onlyHuman = {
       ...board,

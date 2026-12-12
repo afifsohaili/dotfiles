@@ -32,9 +32,14 @@ export function priorityRank(priority: string) {
 }
 
 export function nextTask(board: Board, assignee = "opencode"): Task | undefined {
-  const doing = board.tasks.find(
-    (task) => task.assignee?.toLowerCase() === assignee && isOpen(board, task),
-  )
+  const doingColumn =
+    board.columns.find((column) => column.id === "doing") ??
+    board.columns.find((column) => column.name.toLowerCase() === "in progress")
+  const doing = doingColumn
+    ? board.tasks.find(
+        (task) => task.column === doingColumn.id && task.assignee?.toLowerCase() === assignee,
+      )
+    : undefined
   if (doing) return doing
 
   return board.tasks
