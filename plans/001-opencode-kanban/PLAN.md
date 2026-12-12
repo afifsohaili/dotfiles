@@ -43,7 +43,7 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 | `config/opencode/plugins/kanban/src/index.ts` | `kanban_board`, `kanban_next`, `kanban_start`, `kanban_progress`, `kanban_finish`, `kanban_create` |
 | `config/opencode/plugins/kanban/src/tui.tsx` | Full-screen board route and session panel |
 | `config/opencode/plugins/kanban/tui.tsx` | Directory-convention entry point |
-| `config/opencode/plugins/kanban/test/*.test.ts` | 20 model and API tests |
+| `config/opencode/plugins/kanban/test/*.test.ts` | 21 model and API tests |
 | `config/opencode/skills/kanban/SKILL.md` | Agent ticket workflow |
 | `config/opencode/AGENTS.md` | Five-bullet discovery nudge |
 | `config/opencode/opencode.json` | Loads the server plugin |
