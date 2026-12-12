@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, test } from "bun:test"
 import {
+  boardURL,
   getBoard,
   KanbanError,
   listProjects,
+  parseServeStatus,
   postOp,
   resetKanbanFetch,
+  resetKanbanPublicURL,
   resolveProject,
   setKanbanFetch,
+  setKanbanPublicURL,
 } from "../src/api.ts"
 
 type Call = { url: string; init?: RequestInit }
@@ -30,6 +34,57 @@ function json(value: unknown, status = 200) {
 
 afterEach(() => {
   resetKanbanFetch()
+  resetKanbanPublicURL()
+})
+
+describe("boardURL", () => {
+  test("selects the project in the hash", () => {
+    setKanbanPublicURL("http://127.0.0.1:7777")
+    expect(boardURL("dotfiles")).toBe("http://127.0.0.1:7777/#dotfiles")
+  })
+
+  test("uses the tailnet URL when configured", () => {
+    setKanbanPublicURL("http://asohailik12.taila5c1b8.ts.net:7778")
+    expect(boardURL("dotfiles")).toBe("http://asohailik12.taila5c1b8.ts.net:7778/#dotfiles")
+  })
+})
+
+describe("parseServeStatus", () => {
+  test("finds the board proxy and returns the tailnet URL", () => {
+    const status = {
+      Web: {
+        "asohailik12.taila5c1b8.ts.net:15002": {
+          Handlers: { "/": { Proxy: "http://127.0.0.1:15002" } },
+        },
+        "asohailik12.taila5c1b8.ts.net:7778": {
+          Handlers: { "/": { Proxy: "http://127.0.0.1:7779" } },
+        },
+      },
+    }
+    expect(parseServeStatus(status)).toBe("http://asohailik12.taila5c1b8.ts.net:7778")
+  })
+
+  test("ignores unrelated proxies", () => {
+    const status = {
+      Web: {
+        "asohailik12.taila5c1b8.ts.net:15002": {
+          Handlers: { "/": { Proxy: "http://127.0.0.1:15002" } },
+        },
+      },
+    }
+    expect(parseServeStatus(status)).toBeUndefined()
+  })
+
+  test("uses https for the 443 serve port", () => {
+    const status = {
+      Web: {
+        "board.example.ts.net": {
+          Handlers: { "/": { Proxy: "http://127.0.0.1:7777" } },
+        },
+      },
+    }
+    expect(parseServeStatus(status)).toBe("https://board.example.ts.net")
+  })
 })
 
 describe("listProjects", () => {

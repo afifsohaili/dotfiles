@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 
@@ -102,6 +103,81 @@ export function resetKanbanFetch() {
   fetchFn = fetch
 }
 
+let publicURL: string | undefined
+
+export function setKanbanPublicURL(url: string | undefined) {
+  publicURL = url?.replace(/\/+$/, "")
+}
+
+export function resetKanbanPublicURL() {
+  publicURL = undefined
+}
+
+type ServeStatus = {
+  Web?: Record<string, { Handlers?: Record<string, { Proxy?: string }> }>
+}
+
+function splitHostPort(value: string) {
+  const bracketed = value.match(/^\[([^\]]+)\](?::(\d+))?$/)
+  if (bracketed) return [bracketed[1], bracketed[2] ?? "443"] as const
+  const plain = value.match(/^([^:]+)(?::(\d+))?$/)
+  return plain ? ([plain[1], plain[2] ?? "443"] as const) : undefined
+}
+
+export function parseServeStatus(input: unknown, ports = ["7777", "7779"]): string | undefined {
+  const web = (input as ServeStatus | undefined)?.Web
+  if (!web) return undefined
+
+  for (const [host, config] of Object.entries(web)) {
+    const proxy = config?.Handlers?.["/"]?.Proxy
+    if (!proxy) continue
+
+    let upstream: URL
+    try {
+      upstream = new URL(proxy)
+    } catch {
+      continue
+    }
+    if (!["127.0.0.1", "localhost", "::1"].includes(upstream.hostname)) continue
+    if (!ports.includes(upstream.port)) continue
+
+    const parsed = splitHostPort(host)
+    if (!parsed) continue
+    const [hostname, port] = parsed
+    return `${port === "443" ? "https" : "http"}://${hostname}${port === "443" ? "" : `:${port}`}`
+  }
+
+  return undefined
+}
+
+let cachedPublic: { url: string; at: number } | undefined
+
+export function publicBaseURL(): string {
+  if (publicURL) return publicURL
+
+  const configured = process.env.AGENT_KANBAN_PUBLIC_URL?.replace(/\/+$/, "")
+  if (configured) return configured
+
+  if (cachedPublic && Date.now() - cachedPublic.at < 60_000) return cachedPublic.url
+
+  try {
+    const raw = execFileSync("tailscale", ["serve", "status", "--json"], {
+      encoding: "utf8",
+      timeout: 2000,
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+    const url = parseServeStatus(JSON.parse(raw))
+    if (url) {
+      cachedPublic = { url, at: Date.now() }
+      return url
+    }
+  } catch {
+    // Tailscale is optional.
+  }
+
+  return baseUrl()
+}
+
 function baseUrl() {
   return process.env.AGENT_KANBAN_URL?.replace(/\/+$/, "") || DEFAULT_BASE_URL
 }
@@ -191,7 +267,7 @@ export async function postOp<T = unknown>(projectID: string, operation: string, 
 }
 
 export function boardURL(projectID: string) {
-  return `${baseUrl()}/#${encodeURIComponent(projectID)}`
+  return `${publicBaseURL()}/#${encodeURIComponent(projectID)}`
 }
 
 export function errorText(error: unknown) {

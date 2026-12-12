@@ -1,5 +1,6 @@
 import { Plugin } from "@opencode/plugin"
 import {
+  boardURL,
   errorText,
   getBoard,
   postOp,
@@ -84,11 +85,29 @@ export default Plugin.define({
         execute: async (input) => {
           try {
             const { project, board } = await load(input as { project?: string }, directory)
-            return result(formatBoard(board), {
+            const url = boardURL(project.id)
+            return result(`${formatBoard(board)}\n\nBoard: ${url}`, {
               project: project.id,
+              url,
               columns: board.columns.length,
               tasks: board.tasks.length,
             })
+          } catch (error) {
+            throw new Error(errorText(error))
+          }
+        },
+      })
+
+      add({
+        name: "kanban_url",
+        description:
+          "Return the browser URL for the current project's kanban board. It uses the Tailscale serve URL when configured, otherwise localhost. Use it when the user asks to view or open the board. The URL already selects the project.",
+        input: projectSchema as never,
+        execute: async (input) => {
+          try {
+            const project = await resolveProject(directory, (input as { project?: string }).project)
+            const url = boardURL(project.id)
+            return result(`${project.name}: ${url}`, { project: project.id, url })
           } catch (error) {
             throw new Error(errorText(error))
           }

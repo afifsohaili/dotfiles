@@ -1,0 +1,19 @@
+[Unit]
+Description=Host-rewriting proxy for agent-kanban over Tailscale
+After=network-online.target agent-kanban.service
+Wants=network-online.target agent-kanban.service
+
+[Service]
+Type=simple
+# agent-kanban rejects non-loopback Host headers. Tailscale serve preserves the
+# tailnet Host, so this proxy listens on loopback and rewrites Host to the
+# upstream. Tailscale serve then maps 7778 -> 127.0.0.1:7779.
+Environment=PATH=%h/.local/share/mise/shims:/usr/local/bin:/usr/bin
+Environment=AGENT_KANBAN_TARGET=http://127.0.0.1:7777
+Environment=AGENT_KANBAN_PROXY_PORT=7779
+ExecStart=/bin/sh -c 'exec bun "%h/Projects/dotfiles/config/opencode/plugins/kanban/proxy.ts"'
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

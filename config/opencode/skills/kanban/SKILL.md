@@ -27,8 +27,9 @@ The board is the ticket system of record. Sessions are linked by the start comme
 - A card is not a session. If the user wants a separate session, create one and start it from the card's description.
 - If a tool reports `agent-kanban is not reachable`, start the backend: Linux `systemctl --user start agent-kanban.service`; macOS `agent-kanban serve --addr 127.0.0.1:7777`.
 
-## Board URL
+## View the board
 
-- Local: `http://127.0.0.1:7777`
-- Project filter: `http://127.0.0.1:7777/#<project-id>`
 - TUI: `/board` from any session, or the Kanban command in the palette.
+- Browser: call `kanban_url`. It returns the Tailscale URL when `tailscale serve` is configured, otherwise localhost.
+- Desktop: paste that URL into the browser panel. It works over the tailnet.
+- Open it for the user: Linux `xdg-open <url>`; macOS `open <url>`.

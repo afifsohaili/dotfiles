@@ -20,7 +20,9 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 - TUI: full-screen plugin route plus an optional `session.panel` contribution.
 - No custom browser UI.
 - No automatic session start from a card in v1.
-- Agent discovery: a five-bullet `## Kanban` section in `config/opencode/AGENTS.md`; the detailed loop stays in the `kanban` skill. Tickets are created on request or after plan approval, not for every multi-step task.
+- Agent discovery: a `## Kanban` section in `config/opencode/AGENTS.md`; the detailed loop stays in the `kanban` skill. Tickets are created on request or after plan approval, not for every multi-step task.
+- URL surfacing: `kanban_url` returns the tailnet URL when `tailscale serve` is configured, else localhost; `kanban_board` also prints it. The TUI keeps `/board`.
+- Tailnet access: `tailscale serve` maps `7778` to `127.0.0.1:7779`; `kanban-proxy.service` rewrites Host to `127.0.0.1:7777` because agent-kanban rejects non-loopback Host headers.
 
 ## Phases
 
@@ -37,13 +39,15 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 | Path | Purpose |
 |---|---|
 | `omarchy/systemd/agent-kanban.service` | Keeps the board server on `127.0.0.1:7777` |
+| `omarchy/systemd/kanban-proxy.service` | Host-rewriting proxy on `127.0.0.1:7779` for Tailscale serve |
+| `config/opencode/plugins/kanban/proxy.ts` | Bun reverse proxy used by the Tailscale mapping |
 | `config/opencode/plugins/kanban/package.json` | Local plugin package with `./` and `./tui` exports |
-| `config/opencode/plugins/kanban/src/api.ts` | HTTP client, project resolution, test seam |
+| `config/opencode/plugins/kanban/src/api.ts` | HTTP client, project resolution, tailnet URL, test seams |
 | `config/opencode/plugins/kanban/src/model.ts` | Pure board, ticket, and checklist functions |
-| `config/opencode/plugins/kanban/src/index.ts` | `kanban_board`, `kanban_next`, `kanban_start`, `kanban_progress`, `kanban_finish`, `kanban_create` |
+| `config/opencode/plugins/kanban/src/index.ts` | `kanban_board`, `kanban_url`, `kanban_next`, `kanban_start`, `kanban_progress`, `kanban_finish`, `kanban_create` |
 | `config/opencode/plugins/kanban/src/tui.tsx` | Full-screen board route and session panel |
 | `config/opencode/plugins/kanban/tui.tsx` | Directory-convention entry point |
-| `config/opencode/plugins/kanban/test/*.test.ts` | 21 model and API tests |
+| `config/opencode/plugins/kanban/test/*.test.ts` | 26 model and API tests |
 | `config/opencode/skills/kanban/SKILL.md` | Agent ticket workflow |
 | `config/opencode/AGENTS.md` | Five-bullet discovery nudge |
 | `config/opencode/opencode.json` | Loads the server plugin |
@@ -53,13 +57,14 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 
 - Linux: `agent-kanban_0.4.0_linux_amd64.tar.gz` from the release page, extracted to `~/.local/bin/agent-kanban`.
 - macOS: `agent-kanban_0.4.0_darwin_arm64.tar.gz` from the same release, extracted to `~/.local/bin/agent-kanban`.
-- Linux service: `omarchy/systemd/agent-kanban.service`, linked and enabled by `install.sh`.
-- macOS: run `agent-kanban serve --addr 127.0.0.1:7777` or add a launchd agent.
+- Linux services: `omarchy/systemd/agent-kanban.service` and `omarchy/systemd/kanban-proxy.service`, linked and enabled by `install.sh`.
+- macOS: run `agent-kanban serve --addr 127.0.0.1:7777` and `bun config/opencode/plugins/kanban/proxy.ts`, or add launchd agents.
+- Tailscale: `tailscale serve --bg --http=7778 http://127.0.0.1:7779` (tailnet only). The mapping persists across restarts.
 - Verify the checksum against `checksums.txt` before installing either binary.
 
 ## Verification
 
-- `bun test` in `config/opencode/plugins/kanban`: 21 pass, 0 fail.
+- `bun test` in `config/opencode/plugins/kanban`: 26 pass, 0 fail.
 - `bunx tsc --noEmit -p plugins/kanban/tsconfig.json`: clean.
 - `curl http://127.0.0.1:7777/api/projects`: returns registered projects.
 - Tool loop: `kanban_board` → `kanban_next` → `kanban_start` → `kanban_progress` → `kanban_finish` moved KB-1 to Review.
@@ -67,6 +72,9 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 - TUI: `/board` renders five columns; `n` creates a ticket; `m` moves it; `p` switches project; `d` toggles detail; `Esc` returns home.
 - Browser: `http://127.0.0.1:7777/#dotfiles` renders the board and the activity feed; verified with the browse MCP.
 - Agent discovery: `config/opencode/AGENTS.md` has the `## Kanban` section; the skill is listed as `kanban` in the available skills.
+- URL surfacing: `kanban_url` returns `http://asohailik12.taila5c1b8.ts.net:7778/#dotfiles`; `kanban_board` ends with the same `Board:` line.
+- Tailnet: `curl http://asohailik12.taila5c1b8.ts.net:7778/api/projects` returns 200; the board renders over Tailscale in the browser.
+- SSE: `curl -N http://asohailik12.taila5c1b8.ts.net:7778/api/events` emits `retry: 2000` through the proxy.
 - Tool create: `kanban_create` created KB-3 with a checklist and label, then the ticket was removed.
 - Desktop: the app is installed and running. Desktop observation was refused by the cua-driver capability manifest, so the browser-panel bookmark is manual.
 

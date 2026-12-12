@@ -45,6 +45,8 @@ Global contract for every opencode session. A repo's own `AGENTS.md` overrides a
 - Create a ticket only when the user asks, or after they approve a plan.
 - One ticket per unit of work. Skip the board for a single trivial edit.
 - A card is a ticket, not a session. `kanban_start` records the session.
+- To view the board, call `kanban_url`; it returns the tailnet URL when configured.
+- The TUI command is `/board`.
 
 ## Tests and TDD
 
