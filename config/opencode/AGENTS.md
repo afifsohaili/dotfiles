@@ -38,6 +38,14 @@ Global contract for every opencode session. A repo's own `AGENTS.md` overrides a
   - `g4` / `afifsohailig4`: `afifsohaili`
   - `mac` / `afifs-macbook-pro`: `afifsohaili`
 
+## Kanban
+
+- Multi-step work, or a request to track it: load the `kanban` skill.
+- Read `kanban_board` before creating or moving a ticket.
+- Create a ticket only when the user asks, or after they approve a plan.
+- One ticket per unit of work. Skip the board for a single trivial edit.
+- A card is a ticket, not a session. `kanban_start` records the session.
+
 ## Tests and TDD
 
 - Load the `tdd` skill before implementing. If test infrastructure exists, red-green-refactor. No feature without tests.

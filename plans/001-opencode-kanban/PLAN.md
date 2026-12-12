@@ -20,6 +20,7 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 - TUI: full-screen plugin route plus an optional `session.panel` contribution.
 - No custom browser UI.
 - No automatic session start from a card in v1.
+- Agent discovery: a five-bullet `## Kanban` section in `config/opencode/AGENTS.md`; the detailed loop stays in the `kanban` skill. Tickets are created on request or after plan approval, not for every multi-step task.
 
 ## Phases
 
@@ -44,6 +45,7 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 | `config/opencode/plugins/kanban/tui.tsx` | Directory-convention entry point |
 | `config/opencode/plugins/kanban/test/*.test.ts` | 20 model and API tests |
 | `config/opencode/skills/kanban/SKILL.md` | Agent ticket workflow |
+| `config/opencode/AGENTS.md` | Five-bullet discovery nudge |
 | `config/opencode/opencode.json` | Loads the server plugin |
 | `config/opencode/cli.json` | Loads the TUI plugin |
 
@@ -64,6 +66,7 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 - `kanban_next` returns `No open tickets` when the only open ticket is in Review; fixed in `4a84e01`.
 - TUI: `/board` renders five columns; `n` creates a ticket; `m` moves it; `p` switches project; `d` toggles detail; `Esc` returns home.
 - Browser: `http://127.0.0.1:7777/#dotfiles` renders the board and the activity feed; verified with the browse MCP.
+- Agent discovery: `config/opencode/AGENTS.md` has the `## Kanban` section; the skill is listed as `kanban` in the available skills.
 - Tool create: `kanban_create` created KB-3 with a checklist and label, then the ticket was removed.
 - Desktop: the app is installed and running. Desktop observation was refused by the cua-driver capability manifest, so the browser-panel bookmark is manual.
 
