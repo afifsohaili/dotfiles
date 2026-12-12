@@ -28,12 +28,6 @@ const projectSchema = {
   additionalProperties: false,
 } as const
 
-const emptySchema = {
-  type: "object",
-  properties: {},
-  additionalProperties: false,
-} as const
-
 const idSchema = {
   type: "object",
   properties: {
