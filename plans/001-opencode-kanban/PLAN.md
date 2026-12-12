@@ -1,6 +1,6 @@
 # OpenCode kanban board
 
-Status: Phase 0-2 shipped. Browser verified. Desktop browser-panel bookmark is manual. Phase 4 review pending.
+Status: Phases 0-5 shipped. Browser and tailnet verified. Desktop browser-panel bookmark is manual. Phase 4 review pending.
 
 ## Goal
 
@@ -33,6 +33,7 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 | 2 | TUI `/board` route, columns, cards, detail, new, move, project picker | Done | `fbd7700` |
 | 3 | Browser board verified; Desktop browser-panel bookmark is manual | Done, manual Desktop | `fbd7700` |
 | 4 | Model/API tests, typecheck, live tool loop, TUI manual check | Review pending | `fbd7700` |
+| 5 | Tailscale serve + Host-rewriting proxy; `kanban_url` returns the tailnet URL | Done | `114fb05` |
 
 ## Shipped
 
