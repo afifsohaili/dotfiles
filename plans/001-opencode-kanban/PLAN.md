@@ -23,13 +23,13 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 
 ## Phases
 
-| Phase | Work | Status |
-|---|---|---|
-| 0 | Install `agent-kanban`, run it under systemd, register projects | Done |
-| 1 | Server plugin with `kanban_*` tools and the `kanban` skill | Done |
-| 2 | TUI `/board` route, columns, cards, detail, new, move, project picker | Done |
-| 3 | Browser board verified; Desktop browser-panel bookmark is manual | Done, manual Desktop |
-| 4 | Model/API tests, typecheck, live tool loop, TUI manual check | Review pending |
+| Phase | Work | Status | Commit |
+|---|---|---|---|
+| 0 | Install `agent-kanban`, run it under systemd, register projects | Done | `fbd7700` |
+| 1 | Server plugin with `kanban_*` tools and the `kanban` skill | Done | `fbd7700` |
+| 2 | TUI `/board` route, columns, cards, detail, new, move, project picker | Done | `fbd7700` |
+| 3 | Browser board verified; Desktop browser-panel bookmark is manual | Done, manual Desktop | `fbd7700` |
+| 4 | Model/API tests, typecheck, live tool loop, TUI manual check | Review pending | `fbd7700` |
 
 ## Shipped
 
