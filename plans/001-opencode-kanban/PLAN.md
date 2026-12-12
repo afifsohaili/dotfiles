@@ -47,6 +47,14 @@ Agents work tickets through `kanban_*` tools. A card is a ticket, not a session.
 | `config/opencode/opencode.json` | Loads the server plugin |
 | `config/opencode/cli.json` | Loads the TUI plugin |
 
+## Install
+
+- Linux: `agent-kanban_0.4.0_linux_amd64.tar.gz` from the release page, extracted to `~/.local/bin/agent-kanban`.
+- macOS: `agent-kanban_0.4.0_darwin_arm64.tar.gz` from the same release, extracted to `~/.local/bin/agent-kanban`.
+- Linux service: `omarchy/systemd/agent-kanban.service`, linked and enabled by `install.sh`.
+- macOS: run `agent-kanban serve --addr 127.0.0.1:7777` or add a launchd agent.
+- Verify the checksum against `checksums.txt` before installing either binary.
+
 ## Verification
 
 - `bun test` in `config/opencode/plugins/kanban`: 20 pass, 0 fail.
