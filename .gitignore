@@ -17,3 +17,5 @@ tags
 shell/shared/opencode.env
 agents/skills/**/node_modules/
 shell/shared/secrets.sh
+
+.agent-kanban/

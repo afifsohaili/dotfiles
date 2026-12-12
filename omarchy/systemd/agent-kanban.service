@@ -1,0 +1,17 @@
+[Unit]
+Description=agent-kanban board server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Local-only by default. The board is the system of record for ticket cards;
+# OpenCode agents reach it through the kanban plugin's HTTP client.
+# Start in the dotfiles checkout so that project is registered on first boot.
+WorkingDirectory=%h/Projects/dotfiles
+ExecStart=%h/.local/bin/agent-kanban serve --addr 127.0.0.1:7777
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

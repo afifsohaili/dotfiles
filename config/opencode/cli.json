@@ -37,7 +37,8 @@
   "plugins": [
     "-blindfold",
     "./plugins/blindfold-masked",
-    "./herdr-opencode"
+    "./herdr-opencode",
+    "./plugins/kanban"
   ],
   "tabs": {
     "layout": "horizontal",
