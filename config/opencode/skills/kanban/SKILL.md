@@ -21,7 +21,9 @@ The board is the ticket system of record. Sessions are linked by the start comme
 - Read `kanban_board` before `kanban_create`; labels must already exist.
 - Tick a checklist item only when the work is actually done. Never tick a whole list at the end.
 - Put evidence in `kanban_finish.summary`: tests run, commands, PR or file paths.
-- Do not create a ticket for a single trivial edit. Use the board when the user asks for tracking or the work has several steps.
+- Create a ticket only when the user asks, or after they approve a plan.
+- For multi-step work, propose a ticket instead of creating one silently.
+- Do not create a ticket for a single trivial edit.
 - A card is not a session. If the user wants a separate session, create one and start it from the card's description.
 - If a tool reports `agent-kanban is not reachable`, start the backend: Linux `systemctl --user start agent-kanban.service`; macOS `agent-kanban serve --addr 127.0.0.1:7777`.
 
