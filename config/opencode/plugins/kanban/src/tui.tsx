@@ -18,7 +18,7 @@ function clip(value: string, width: number) {
   return value.length > width ? `${value.slice(0, width - 1)}…` : value
 }
 
-function Detail(props: { task: Task; board: Board; theme: Context["theme"] }) {
+function Detail(props: { task: Task; theme: Context["theme"] }) {
   const theme = props.theme
   return (
     <box
@@ -312,7 +312,7 @@ function Board(props: { ctx: Context; directory: string; width: number; focused:
         </box>
 
         <Show when={detail() && currentTask()}>
-          <Detail task={currentTask()!} board={board()!} theme={theme} />
+          <Detail task={currentTask()!} theme={theme} />
         </Show>
       </Show>
 
