@@ -21,7 +21,7 @@ Check every box in step 8. Do not stop early.
 - [ ] `hop`, `oc`, `oc-project`, `starship` work in a new login shell
 - [ ] `shell/shared/secrets.sh` and `shell/shared/opencode.env` hold this machine's values
 - [ ] `tailscale status` shows this host under its own name
-- [ ] ntfy serves on `127.0.0.1:15002` with a token that works
+- [ ] ntfy: the token publishes to the broker (`curl` with `$OPENCODE_NTFY_TOKEN` to `$OPENCODE_NTFY_SERVER/$OPENCODE_NTFY_TOPIC` returns `200`); the broker host also listens on `127.0.0.1:15002`
 - [ ] this hostname is in `shell/shared/hop-peers`, committed and pulled on the other machines
 
 ## 1. Inspect
@@ -93,18 +93,21 @@ Every machine gets its own copy of these. Never bring them over from another mac
 | --- | --- |
 | git name and email | `~/.gitconfig.user`, prompted by `install.sh` |
 | API keys, tokens | `shell/shared/secrets.sh`, 0600 and gitignored |
-| ntfy topic, token, server | `shell/shared/opencode.env` |
+| ntfy topic, server, shared token | `shell/shared/opencode.env` |
 | opencode service password | `~/.config/opencode/service.json`, generated per host |
 | ssh host keys, tailnet node | created on first boot |
 
 `opencode.env` for this machine:
 
 ```
-OPENCODE_NTFY_TOPIC=afif-opencode
-OPENCODE_NTFY_SERVER=http://<this-host>:15002
-OPENCODE_NTFY_TOKEN=<from `ntfy token add afif`>
+OPENCODE_NTFY_TOPIC=opencode
+OPENCODE_NTFY_SERVER=http://<broker-host>:15002
+OPENCODE_NTFY_TOKEN=<the shared token from `ntfy token add afif`>
 OPENCODE_NTFY_URL=http://<this-host>.<tailnet>.ts.net:15001
 ```
+
+The first three are identical on every machine: one broker, one topic for
+reports, one token. Only `OPENCODE_NTFY_URL` is per machine.
 
 `OPENCODE_NTFY_URL` is this machine's own MagicDNS name. It is the link a phone opens, so another machine's URL sends the tap to the wrong box.
 
@@ -112,15 +115,21 @@ Completion: both files exist, `stat -c %a shell/shared/secrets.sh` prints `600`,
 
 ## 6. Services
 
-ntfy, once per machine, on this box:
+ntfy on a publisher: nothing to install. The settings from step 5 are the whole
+client.
+
+ntfy on the broker host (k12 only), once:
 
 ```
+# with DOTFILES_NTFY_SERVER=1 in shell/shared/opencode.env
+./install.sh
 systemctl --user disable --now ntfy-client.service
 systemctl --user enable --now ntfy.service
 source ~/.bashrc
 ntfy user add afif
-ntfy access afif afif-opencode rw
-ntfy token add afif    # into OPENCODE_NTFY_TOKEN
+ntfy access afif opencode rw
+ntfy access afif alert rw
+ntfy token add afif    # the shared token, pasted into every machine
 ```
 
 The server must start once before `ntfy user add`; that first start creates `~/.local/share/ntfy/`.
@@ -133,7 +142,7 @@ systemctl --user daemon-reload
 systemctl --user restart opencode-server.service
 ```
 
-Completion: `ss -ltnp | grep -E ':15001|:15002|:8025'` shows all three listeners.
+Completion: `ss -ltnp | grep -E ':15001|:15002|:8025'` shows the expected listeners for this role — `:15001` and `:8025` on every host, plus `:15002` on the broker. A publisher with an ntfy listener on `:15002` is a mistake.
 
 ## 7. Tailnet and peers
 

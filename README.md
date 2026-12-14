@@ -98,38 +98,53 @@ yourself. Nvim is covered by the same run: this repo's config replaces
    also installs a system-scope `/usr/lib/systemd/system/mailpit.service` that
    binds `0.0.0.0`; leave it disabled.
 
-### ntfy (self-hosted, tailnet only), from the AUR
+### ntfy (one self-hosted broker, tailnet only), from the AUR
 
    Scheduled task reports (for example `cntctus-seo-daily`) post here. Agent
    notifications come from OpenCode Desktop and Mobile; ntfy is no longer part
    of that path.
 
-   Install `ntfysh-bin` (the binary is `/usr/bin/ntfy`). Do **not** install the
-   AUR package named `ntfy` — that is a different project (dschep/ntfy).
+   One broker serves the house, on k12. Every other machine is a publisher,
+   macOS included. The broker host sets `DOTFILES_NTFY_SERVER=1` in
+   `shell/shared/opencode.env`; `install.sh` reads it, links the unit and
+   exposes loopback `:15002` with
+   `tailscale serve --bg --http=15002 http://127.0.0.1:15002`. On any other host
+   the installer removes a stale `:15002` mapping instead, so the post-update
+   hook keeps the tailnet honest after a role change.
+
+   Install `ntfysh-bin` (the binary is `/usr/bin/ntfy`) on the broker only. Do
+   **not** install the AUR package named `ntfy` — that is a different project
+   (dschep/ntfy).
 
    ```
+   # after adding DOTFILES_NTFY_SERVER=1 to shell/shared/opencode.env:
+   ./install.sh
    yay -S ntfysh-bin
    systemctl --user disable --now ntfy-client.service  # preset-enabled, no config
    systemctl --user enable --now ntfy.service
    source ~/.bashrc   # shell/linux/ntfy.sh exports NTFY_AUTH_FILE for the CLI
    ntfy user add afif
-   ntfy access afif afif-opencode rw
-   ntfy token add afif    # -> OPENCODE_NTFY_TOKEN in shell/shared/opencode.env
+   ntfy access afif opencode rw
+   ntfy access afif alert rw    # reserved for a notify skill
+   ntfy token add afif          # one token, pasted into every machine
    ```
 
    The server must start once before `ntfy user add`; that first start creates
    `~/.local/share/ntfy/{user.db,cache.db}`. Until then the CLI errors with
    `option database-url or auth-file not set`.
 
-   The repo ships `omarchy/systemd/ntfy.service` and `config/ntfy/server.yml`;
-   `install.sh` links the unit and exposes it with
-   `tailscale serve --bg --http=15002 http://127.0.0.1:15002`. It binds loopback
-   only and requires auth for every topic. Set in `shell/shared/opencode.env`:
+   Topics: `opencode` carries every scheduled report. `alert` is reserved for a
+   notify skill, so the phone can give it louder, persistent notification
+   behaviour without touching the report stream.
+
+   The repo ships `omarchy/systemd/ntfy.service` and `config/ntfy/server.yml`.
+   It binds loopback only and requires auth for every topic. Set on every
+   machine in `shell/shared/opencode.env`:
 
    ```
-   OPENCODE_NTFY_TOPIC=afif-opencode
-   OPENCODE_NTFY_SERVER=http://<this-host>:15002
-   OPENCODE_NTFY_TOKEN=<token from `ntfy token add`>
+   OPENCODE_NTFY_TOPIC=opencode
+   OPENCODE_NTFY_SERVER=http://<broker-host>:15002
+   OPENCODE_NTFY_TOKEN=<the shared token>
    OPENCODE_NTFY_URL=http://<this-machine>.<tailnet>.ts.net:15001
    ```
 
@@ -139,6 +154,8 @@ yourself. Nvim is covered by the same run: this repo's config replaces
    Unset => reports carry no link.
 
    Leaving `OPENCODE_NTFY_SERVER` unset falls back to the public `https://ntfy.sh`.
+   A publisher only works while the broker is reachable; a report published
+   while it is down is lost, not queued.
 
 ## How it is wired
 
@@ -162,7 +179,7 @@ yourself. Nvim is covered by the same run: this repo's config replaces
 | Omarchy config drift | `omarchy/hooks/post-update.d/relink-dotfiles` reruns `install.sh` after `omarchy update`, logging to `~/.local/state/dotfiles/post-update.log` |
 | new-machine setup | `agents/skills/setup-omarchy/SKILL.md`: ordered steps, end state, per-machine values |
 | mailpit | `yay -S mailpit-bin`; `omarchy/systemd/mailpit.service` linked to `~/.config/systemd/user/`, enabled manually with `systemctl --user enable --now mailpit.service` |
-| ntfy | scheduled task reports; `yay -S ntfysh-bin` (binary `/usr/bin/ntfy`; AUR `ntfy` is a different project); `omarchy/systemd/ntfy.service` + `config/ntfy/server.yml`; loopback `:15002` exposed with `tailscale serve --bg --http=15002`; auth required |
+| ntfy | one broker on k12 for every host's scheduled task reports; `yay -S ntfysh-bin` (binary `/usr/bin/ntfy`; AUR `ntfy` is a different project); `omarchy/systemd/ntfy.service` + `config/ntfy/server.yml`; loopback `:15002` exposed with `tailscale serve --bg --http=15002` only when `DOTFILES_NTFY_SERVER=1`; topics `opencode` + `alert`; auth required |
 | shared server | the managed background service owns `0.0.0.0:15001` on both platforms; `install.sh` provisions port and hostname in `~/.config/opencode/service.json`. Tailnet clients reach `http://<host>:15001` directly, no serve (`install.sh` removes any stale mapping for 15001) |
 | OpenCode Desktop | macOS: Brewfile cask `opencode-desktop`; Linux: `opencode-desktop` from the omarchy repo, which pulls the matching `opencode` CLI. The package ships the `ai.opencode.desktop` launcher |
 | hop | `shell/shared/hop.sh`, auto-sourced on every platform; peers from `shell/shared/hop-peers`, local host skipped, `push` copies to all and `pull` takes the first hit. Mac->Linux rides `~/.ssh/id_ed25519_hex`; Mac gets `~/.ssh/id_ed25519`; Linux peers get `ssh-copy-id <host>` once |
