@@ -1,12 +1,23 @@
-# Self-hosted ntfy for scheduled task reports (config/opencode/tasks/*.md).
+# Self-hosted ntfy broker for scheduled task reports (config/opencode/tasks/*.md).
 # Agent notifications come from OpenCode Desktop and Mobile, not this server.
+#
+# One broker runs in the house, on k12 (asohailik12). Every other machine is a
+# publisher: g4, mac and k12 itself all POST to
+#   http://asohailik12.taila5c1b8.ts.net:15002
+# set per machine in shell/shared/opencode.env. Only the broker host links
+# omarchy/systemd/ntfy.service; `DOTFILES_NTFY_SERVER=1 install.sh` does that.
 #
 # Tailnet only: binds loopback, exposed with
 #   tailscale serve --bg --http=15002 http://127.0.0.1:15002
 # Auth is required for every topic. Create a user and token after first start:
 #   ntfy user add afif          # prompts for a password
-#   ntfy access afif afif-opencode rw
-#   ntfy token add afif         # copy into OPENCODE_NTFY_TOKEN
+#   ntfy access afif opencode rw
+#   ntfy access afif alert rw
+#   ntfy token add afif         # copy into OPENCODE_NTFY_TOKEN on every machine
+#
+# Topics: `opencode` carries every scheduled task report. `alert` is reserved
+# for a notify skill; the phone can set louder, persistent notification
+# behaviour on it without touching the report stream.
 #
 # Secrets (user.db, tokens) live in ~/.local/share/ntfy and are not tracked.
 #
@@ -15,6 +26,16 @@
 # iPhone ever subscribes (iOS needs APNs; only message IDs would leave the box).
 
 listen-http: "127.0.0.1:15002"
+
+# tailscale serve proxies every request from 127.0.0.1 and sets X-Forwarded-For.
+# Without this, all tailnet publishers count as one visitor against the rate
+# limits. Only a local process can spoof the header, and local processes are
+# already trusted.
+behind-proxy: true
+
+# The broker is the only copy of a report. 12h (the default) drops anything the
+# phone missed on a day off; disk cost is a few MB.
+cache-duration: "72h"
 
 # Every topic needs auth; grant access per user with `ntfy access`.
 auth-default-access: "deny-all"
