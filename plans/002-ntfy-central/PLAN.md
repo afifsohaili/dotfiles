@@ -1,6 +1,43 @@
 # 002 — One ntfy broker on k12
 
-Status: in progress.
+Status: shipped, except the macOS publisher (machine asleep) and the phone
+resubscription (manual).
+
+## Phase log
+
+| Phase | State | Commit / evidence |
+| --- | --- | --- |
+| 1. k12 broker | done | `1fc145a`; ACL `afif:opencode:rw` + `afif:alert:rw`; anonymous 403; publish 200 |
+| 2. g4 publisher | done | no tracked file (env is gitignored); serve `:15002` off, `ntfy.service` disabled, publish 200 |
+| 3. mac publisher | pending | `ssh mac` timed out 23:33; machine off the tailnet |
+| 4. installer + docs | done | `8d7fd81`, `f775927` |
+| 5. phone + e2e | half | proof messages from k12 and g4 read back from `opencode`; phone edit is manual |
+
+## Divergences from the plan
+
+- The broker flag is `DOTFILES_NTFY_SERVER=1` in `shell/shared/opencode.env`,
+  not a one-shot env var. The post-update hook runs `install.sh` unattended, so
+  a one-shot flag would have made k12 delete its own serve mapping on the next
+  `omarchy update`. The environment variable still overrides it.
+- k12 publishes through its own MagicDNS URL, not loopback, so the three client
+  keys are identical on every host.
+- Restarting `opencode-server.service` does not reload a detached daemon: the
+  unit launches `opencode serve --service`, which daemonizes and reparents to
+  PID 1. Restart with `opencode service restart` from a shell that sourced
+  `opencode.env`, or the daemon keeps the env it was born with.
+- Two proof messages landed in `opencode` from g4 (one shell timed out after
+  publishing). They age out with the 72h cache.
+
+## Next phase must-know
+
+- Wake the Mac, then repeat phase 3: append `OPENCODE_NTFY_TOPIC=opencode`,
+  `OPENCODE_NTFY_SERVER=http://asohailik12.taila5c1b8.ts.net:15002`, the shared
+  token, and `DOTFILES_NTFY_SERVER=` (unset) to its `opencode.env`; run
+  `opencode service restart` from that shell.
+- Phone: subscription server `http://asohailik12.taila5c1b8.ts.net:15002`,
+  topic `opencode`, user `afif`. History from `afif-opencode` does not move.
+- The `alert` topic exists with an ACL grant and no publisher. A notify skill is
+  the only thing left to add.
 
 ## Goal
 
