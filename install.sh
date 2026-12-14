@@ -27,6 +27,15 @@ SECRETS_PATH="shell/shared/secrets.sh"
 # reports anything else means provisioning drifted, not that the config is wrong.
 OPENCODE_SERVICE_PORT=15001
 OPENCODE_SERVICE_HOSTNAME=0.0.0.0
+# ntfy runs in one place. The broker host sets DOTFILES_NTFY_SERVER=1 in
+# shell/shared/opencode.env (or the environment) so the installer exposes
+# :15002; every other host removes a stale mapping and only publishes.
+OPENCODE_ENV="$DOTFILES/shell/shared/opencode.env"
+NTFY_SERVER="${DOTFILES_NTFY_SERVER:-}"
+if [ -z "$NTFY_SERVER" ] && [ -r "$OPENCODE_ENV" ]; then
+  NTFY_SERVER="$(sed -n 's/^DOTFILES_NTFY_SERVER=//p' "$OPENCODE_ENV" | tail -1)"
+fi
+NTFY_SERVER="${NTFY_SERVER:-0}"
 
 # Which rc file gets the shim. The login shell decides; overridable for testing
 # with DOTFILES_SHELL_RC=~/.some-rc or DOTFILES_SKIP_SHELL_RC=1.
@@ -512,7 +521,10 @@ fi
 # with that bind for the node's port, so any stale mapping from older installs
 # is removed (idempotent). HTTPS certs are only issued on 443/8443/10000, so
 # use plain HTTP on 15001; the tailnet transport is already WireGuard-encrypted.
-# The ntfy server, once installed, is exposed on 15002.
+# The ntfy broker runs on one host. `DOTFILES_NTFY_SERVER=1` exposes it on
+# 15002; any other host drops a stale mapping, so a retired server stops
+# advertising itself on the tailnet. Publishers reach the broker by MagicDNS
+# name from shell/shared/opencode.env, not through their own serve mapping.
 # macOS often has only the Tailscale app's bundled CLI, not `tailscale` on PATH.
 TAILSCALE_BIN=""
 if command -v tailscale >/dev/null 2>&1; then
@@ -529,12 +541,19 @@ if [ -n "$TAILSCALE_BIN" ]; then
         say "warn: could not remove stale tailscale serve for :15001"
     fi
   fi
-  if command -v ntfy >/dev/null 2>&1; then
+  if [ "$NTFY_SERVER" = "1" ] && command -v ntfy >/dev/null 2>&1; then
     if [ "$DRY_RUN" -eq 1 ]; then
       printf '[dry-run] tailscale serve --bg --http=15002 http://127.0.0.1:15002\n'
     else
       "$TAILSCALE_BIN" serve --bg --http=15002 http://127.0.0.1:15002 >/dev/null 2>&1 || \
         say "warn: could not configure tailscale serve for :15002"
+    fi
+  elif "$TAILSCALE_BIN" serve status 2>/dev/null | grep -q ':15002'; then
+    if [ "$DRY_RUN" -eq 1 ]; then
+      printf '[dry-run] tailscale serve --http=15002 off\n'
+    else
+      "$TAILSCALE_BIN" serve --http=15002 off >/dev/null 2>&1 || \
+        say "warn: could not remove stale tailscale serve for :15002"
     fi
   fi
 fi
@@ -573,7 +592,6 @@ fi
 # 4b. opencode env file: ntfy settings only. The managed service owns its
 #     password in ~/.config/opencode/service.json; install.sh provisions only
 #     the port and hostname.
-OPENCODE_ENV="$DOTFILES/shell/shared/opencode.env"
 if [ -e "$OPENCODE_ENV" ]; then
   run chmod 600 "$OPENCODE_ENV"
 fi
@@ -596,6 +614,13 @@ case "$(uname -s)" in
     say "  - If opencode v2 was not installed yet, provision the service after:"
     say "      opencode service set port 15001"
     say "      opencode service set hostname 0.0.0.0"
+    say "  - ntfy client: scheduled task reports publish to the house broker on k12."
+    say "    No server runs here. In shell/shared/opencode.env:"
+    say "      #   OPENCODE_NTFY_TOPIC=opencode"
+    say "      #   OPENCODE_NTFY_SERVER=http://<broker-host>:15002"
+    say "      #   OPENCODE_NTFY_TOKEN=<shared token>"
+    say "    Then restart the managed service so it picks the file up:"
+    say "      opencode service restart"
     say "  - hop copies to every host in shell/shared/hop-peers. Add this Mac's"
     say "    hostname there, then run ssh-copy-id afifs-macbook-pro from the other"
     say "    machines once so they can push here."
@@ -629,20 +654,21 @@ case "$(uname -s)" in
     say "  - hop copies to every host in shell/shared/hop-peers. Add this machine's"
     say "    hostname there, then run ssh-copy-id <this-host> from the others once."
     say "    Mac -> Linux uses ~/.ssh/id_ed25519_hex; Linux -> Mac uses ~/.ssh/id_ed25519."
-    say "  - Self-hosted ntfy (tailnet only; bodies stay on this machine)."
-    say "    Used by scheduled task reports; agent notifications come from the"
-    say "    OpenCode Desktop and Mobile apps."
-    say "    Install ntfysh-bin, NOT ntfy (AUR 'ntfy' is a different project):"
-    say "      yay -S ntfysh-bin"
+    say "  - ntfy: one broker for the house, on k12. Scheduled task reports post"
+    say "    there; agent notifications come from the OpenCode Desktop and Mobile"
+    say "    apps. Every host sets these in shell/shared/opencode.env:"
+    say "      #   OPENCODE_NTFY_TOPIC=opencode"
+    say "      #   OPENCODE_NTFY_SERVER=http://<broker-host>:15002"
+    say "      #   OPENCODE_NTFY_TOKEN=<shared token>"
+    say "    Broker host only (DOTFILES_NTFY_SERVER=1 in shell/shared/opencode.env):"
+    say "      yay -S ntfysh-bin   # NOT AUR 'ntfy' (a different project)"
     say "      systemctl --user disable --now ntfy-client.service  # preset-enabled, no config"
     say "      systemctl --user enable --now ntfy.service          # first start creates user.db"
     say "      source ~/.bashrc   # shell/linux/ntfy.sh exports NTFY_AUTH_FILE"
     say "      ntfy user add afif"
-    say "      ntfy access afif afif-opencode rw"
-    say "      ntfy token add afif   # add to OPENCODE_NTFY_TOKEN in shell/shared/opencode.env"
-    say "      # then in shell/shared/opencode.env:"
-    say "      #   OPENCODE_NTFY_TOPIC=afif-opencode"
-    say "      #   OPENCODE_NTFY_SERVER=http://<this-host>:15002"
+    say "      ntfy access afif opencode rw"
+    say "      ntfy access afif alert rw   # reserved for a notify skill"
+    say "      ntfy token add afif         # one token, pasted into every host"
     say "  - herdr plugins and integration:"
     say "      herdr plugin install crierr/herdr-arrange"
     say "      herdr plugin install abrose/herdr-numbered-workspaces"
