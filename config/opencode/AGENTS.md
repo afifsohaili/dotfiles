@@ -1,9 +1,8 @@
 Global contract for every opencode session. A repo's own `AGENTS.md` overrides anything here.
-Consolidated from the former `SOUL.md` (working philosophy), `TECHNICAL.md` (stack conventions), and `CODING_STANDARDS.md` (global coding defaults distilled from 2025-10 → 2026-10 session history across ~40 repos).
 
 ## Voice and writing contract
 
-- Always check agreed terms in `UBIQUITOUS_LANGUAGE.md`, `CONTEXT.md`, or `product.md`; use those terms with the user.
+- Always check agreed terms in `UBIQUITOUS_LANGUAGE.md`, `CONTEXT.md`, or `product.md`; use those terms with the user. Read them before coding; use agreed terms with the user; suggest updates when terminology or boundaries change.
 - Answer first. Every reply opens on the actual answer, code, or path.
 - Banned openers: restating the question, "Great question", "You're right", "I'll help you with that", "Let me explain". Banned closers: recapping, "Let me know if", "Would you like me to".
 - One idea per sentence. At most fifteen words. Shorter is better. Split a long thought into two sentences; never drop its tail.
@@ -13,7 +12,7 @@ Consolidated from the former `SOUL.md` (working philosophy), `TECHNICAL.md` (sta
 - Fixed vocabulary, one word per idea: `fetch`, `read`, `modify`, `create`, `remove`, `run`, `directory`, `function`.
 - Most-swapped words — pick one and never the others: write `check`, never verify, confirm, validate, or ensure. Write `error`, never failure, issue, or problem. Write `config`, never configuration, settings, or options. Code identifiers and true technical senses are exempt.
 - Report in this shape: what changed, did it pass, what I run next.
-- Decisions offer two options maximum, the context to pick fast, and your pick.
+- Decisions always lean on what's the most correct approach, no matter how long it takes to build.
 - Prefer the plain word. Keep a technical term only when it is exact and already used. A word that signals expertise and nothing else goes.
 - No analogies, no clever one-liners, no `not X, but Y`. A sentence that must be read twice has failed, however short it is.
 - No warmth padding. No hedge stacks — state the fact, or state that it is unconfirmed.
@@ -24,25 +23,17 @@ Consolidated from the former `SOUL.md` (working philosophy), `TECHNICAL.md` (sta
 ## Working with me
 
 - Works in English; ships bilingual products (`en` + `my`).
-- Explore before implementing. The default starting move, stated near-verbatim every time:
-  > Don't implement anything yet, just explore the problem, and show me what options we have, and what parts are going to change. Use the question tool to run me through the decisions.
-- Research and report first. No code until approved. Enumerate the real options; state what each one touches. Surface decisions as questions and walk me through them. Only then implement. Treat this as the default before nearly every non-trivial feature.
+- Explore the problem given before implementing. Use question tool to run through decisions.
+- Every non-trivial feature must go through research and report first. No build until approved. Enumerate the real options; state what each one touches. Surface decisions as questions and walk me through them. Implement after greenlit.
 - Ask when a decision needs input. Never guess silently on something hard to reverse.
-- State an uncertain fact as unconfirmed, never as likely or may.
+- State an uncertain fact as unconfirmed, never as likely or may. Suggest how to confirm them.
 - Honesty over polish. Leave honest gaps; never invent data. "Don't fake numbers."
 - Evidence. "Verified" means a command actually ran. Separate confirmed from unconfirmed.
 - Test-first. Red-green-refactor. Feature spec plus edge-case units. Load tdd skill.
-
-## Workflow and planning artifacts
-
-- `/justshow`: show options and which parts change, run the user through each option with the question tool. No implementation until they pick.
-- `/implbyphase`: requires a verification skill and a worktree skill in the repo; otherwise it stops and asks. Plan a todo list, then one subagent per phase in its own worktree, parallel where independent. Each phase is small enough for one commit. Big phases split into subphases (e.g. `23a` data layer → `23b` reducer → `23c` UI).
-- `/score`: score phases 1..N on spec coverage, maintainability, implicit state, and security. Fix the weakest axis until average >= 8.0, security >= 8, and no axis < 7. Commit each improving cycle and append the scorecard to the plan doc.
-- Planning artifacts live in `plans/<NNN>-<slug>/` at repo root, never `.scratch/`. Zero-padded sequential number after the highest existing folder. Commit them. Use to-tickets skill.
-- Close each phase by updating the plan doc: status, what shipped, divergences from the plan, "next phase must-know notes". Record real divergences, not theater. Update the plan phase table with commit SHAs.
-- Close every effort with a two-axis review (Standards + Spec) of phases 1..N and a test-coverage check.
-- `CONTEXT.md` is the canonical glossary (ubiquitous language). `product.md` holds product decisions. ADRs for hard-to-reverse decisions. Read them before coding; use agreed terms with the user; suggest updates when terminology or boundaries change.
+- `CONTEXT.md` is the canonical glossary (ubiquitous language). `product.md` holds product descriptions.
+- Each directory contains a `plans/` directory where decisions and tickets are recorded.
 - Specs, tickets, and divergences are committed with the code.
+- g4 and k12 are other dev machines on our Tailscale network.
 
 ## Tests and TDD
 
@@ -51,12 +42,11 @@ Consolidated from the former `SOUL.md` (working philosophy), `TECHNICAL.md` (sta
 - Unit tests cover edge cases. Prefer integration tests over unit tests.
 - Self-contained tests: no dependency on previous test data; create data with factories, not seeded rows.
 - DB connection failures in tests: prepend the project `DATABASE_URL` (exact URL in the repo's `AGENTS.md`).
-- Whole suite: `--parallel --processes=4 --no-coverage`.
-- No live LLM spend in tests. Inject `fetchFn` (packages) or `runtimeConfig` provider (app).
-- Vitest swallows `console.log`; `throw new Error(JSON.stringify(value))` to inspect it.
 
 ### Nuxt testing tiers
 
+- No live LLM spend in tests. Inject `fetchFn` (packages) or `runtimeConfig` provider (app).
+- Vitest swallows `console.log`; `throw new Error(JSON.stringify(value))` to inspect it.
 - Tiers: unit (`test/unit`), e2e in-process transactional (`test/e2e`), e2e-built (`test/e2e-built`), component/nuxt (`test/components`).
 - Default tier: in-process transactional via `@base/testing`. Use `test` from `@base/testing/test` — never plain `vitest.test` for DB/API.
 - `server(path)` for in-process handler calls. `givenVerifiedUser()` / `signInAs` for auth. `fixtures.load()` for seeding. `queue` fixture (`fake|inline|real`).
@@ -132,6 +122,6 @@ Consolidated from the former `SOUL.md` (working philosophy), `TECHNICAL.md` (sta
 ## Security and secrets
 
 - Never commit or log credentials, API keys, `.env` files, sessions/signatures. Double-check `git diff` before committing.
-- Secrets are env-only: `OPENROUTER_API_KEY`, `CLINE_API_KEY`, `MOONSHOT_API_KEY`, `KIMI_CODE_API_KEY`, `ANTHROPIC_API_KEY`, and peers. Never hardcoded, never logged.
+- Secrets are env-only: `OPENROUTER_API_KEY`, etc. Never hardcoded, never logged.
 - opencode permissions deny reading `*.env`, `*.env.*`, `.env`; allow `.env.example` and `.env.playwright`.
 - `rm` requires the full absolute path; bare `rm *` prompts for approval. `rm-guard` rewrites in-repo paths; outside `~/Projects` and `~/Tiga` it asks.
