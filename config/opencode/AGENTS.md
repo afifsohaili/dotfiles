@@ -76,6 +76,9 @@ Global contract for every opencode session. A repo's own `AGENTS.md` overrides a
 - One purpose per commit. Tests with the fix. Docs separate (`docs(...)`).
 - One phase = one conventional commit.
 - Stage only intended files. Never `git add -A`. Never commit secrets, `.env*`, `node_modules`, another agent's WIP files, `design.pen`, or review reports unless asked.
+- Create worktrees under the main worktree's `.worktree/<name>`, never at `../<dirname>-<name>` or `~/.local/share/opencode/worktree`.
+- Run `git worktree add .worktree/<name> -b <name>` from the main worktree. Resolve `.worktree/` from the main worktree, never the session directory.
+- List worktrees with `git worktree list`; remove them with `git worktree remove <path>`.
 
 ## Code style
 

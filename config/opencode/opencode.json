@@ -519,5 +519,8 @@
         }
       }
     }
+  },
+  "worktree": {
+    "directory": ".worktree"
   }
 }
