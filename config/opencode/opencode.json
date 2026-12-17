@@ -450,5 +450,73 @@
     "opencode-go": {},
     "opencode": {},
     "ollama-cloud": {}
+  },
+  "providers": {
+    "marin": {
+      "name": "Marin",
+      "env": [
+        "MARIN_API_KEY"
+      ],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://fabric.marin.io/v1"
+      },
+      "models": {
+        "deepseek-v4.1-flash-1214": {
+          "name": "DeepSeek V4.1 Flash 1214",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true
+            }
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 393216
+          },
+          "cost": {
+            "input": 0.027,
+            "output": 0.16,
+            "cache": {
+              "read": 0.0006
+            }
+          }
+        },
+        "deepseek-v4.1-flash-1214-uncensored": {
+          "name": "DeepSeek V4.1 Flash 1214 Uncensored",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true
+            }
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 393216
+          },
+          "cost": {
+            "input": 0.32,
+            "output": 1.2,
+            "cache": {
+              "read": 0.032
+            }
+          }
+        }
+      }
+    }
   }
 }
