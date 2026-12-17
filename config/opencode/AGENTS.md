@@ -33,7 +33,10 @@ Global contract for every opencode session. A repo's own `AGENTS.md` overrides a
 - `CONTEXT.md` is the canonical glossary (ubiquitous language). `product.md` holds product descriptions.
 - Each directory contains a `plans/` directory where decisions and tickets are recorded.
 - Specs, tickets, and divergences are committed with the code.
-- g4 and k12 are other dev machines on our Tailscale network.
+- Other dev machines on our Tailscale network, with their ssh users:
+  - `asohailik12` (k12): `asohailik12`
+  - `g4` / `afifsohailig4`: `afifsohaili`
+  - `mac` / `afifs-macbook-pro`: `afifsohaili`
 
 ## Tests and TDD
 
