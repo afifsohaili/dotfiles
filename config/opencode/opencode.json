@@ -455,12 +455,10 @@
   "providers": {
     "marin": {
       "name": "Marin",
-      "env": [
-        "MARIN_API_KEY"
-      ],
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "https://fabric.marin.io/v1"
+        "baseURL": "https://fabric.marin.io/v1",
+        "apiKey": "{file:~/.local/share/opencode/secrets/marin_api_key}"
       },
       "models": {
         "deepseek-v4.1-flash-1214": {
