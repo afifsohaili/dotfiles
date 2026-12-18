@@ -20,7 +20,17 @@
           "effect": "allow"
         }
       ]
+    },
+    "compaction": {
+      "model": "ollama-cloud/deepseek-v4.1-flash:1214#max"
     }
+  },
+  "compaction": {
+    "auto": true,
+    "keep": {
+      "tokens": 12000
+    },
+    "buffer": "5%"
   },
   "default_agent": "ollama-dsv4f",
   "experimental": {
@@ -444,6 +454,28 @@
     }
   },
   "websearch": false,
+  "providers": {
+    "openai": {
+      "models": {
+        "gpt-6.3-astra": {
+          "limit": {
+            "context": 1050000,
+            "input": 250000
+          }
+        }
+      }
+    },
+    "opencode": {
+      "models": {
+        "gpt-6.3-astra": {
+          "limit": {
+            "context": 1050000,
+            "input": 250000
+          }
+        }
+      }
+    }
+  },
   "provider": {
     "openai": {},
     "openrouter": {},
