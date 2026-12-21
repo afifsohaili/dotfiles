@@ -12,6 +12,11 @@ describe("buildRequest", () => {
         parameters: { engine: "exa", max_results: 5, max_uses: 1 },
       },
     ])
+    expect(body.provider).toEqual({
+      order: ["stepfun", "fireworks", "deepseek"],
+      max_price: { prompt: 0.16, completion: 0.65 },
+      allow_fallbacks: true,
+    })
     expect(body.messages[0]?.content).toContain("latest Bun release")
   })
 })

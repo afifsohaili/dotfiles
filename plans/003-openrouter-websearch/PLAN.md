@@ -14,6 +14,7 @@ Let OpenCode's built-in `websearch` tool run searches through OpenRouter's `open
 - Engine: Exa `auto` ($0.007/search, up to 5 results, `max_uses: 1`, adaptive highlight sizes).
 - Results come from OpenRouter `url_citation` annotations (`url`, `title`, `content`).
 - Credential: resolved from OpenCode's stored OpenRouter connection per query, with `OPENROUTER_API_KEY` fallback.
+- Provider routing for `deepseek/deepseek-v4.1-flash-1214` in both OpenCode config and plugin request: `order: ["stepfun", "fireworks", "deepseek"]`, `max_price: { prompt: 0.16, completion: 0.65 }`, `allow_fallbacks: true`. `quantizations: ["fp8", "fp4"]` was dropped because Fireworks and DeepSeek endpoints report `unknown` quantization and were filtered out, leaving only StepFun.
 - Ollama `websearch` MCP disabled only; files kept for rollback. Command prompts updated to reference the `websearch` tool.
 
 ## Shipped
@@ -32,3 +33,4 @@ Let OpenCode's built-in `websearch` tool run searches through OpenRouter's `open
 - `bun test`: 8 pass.
 - `tsc --noEmit`: pass.
 - `opencode api post /api/websearch --data '{"query":"latest Bun release notes"}'`: returned `providerID: "openrouter"`, 5 results.
+- Direct OpenRouter routing check: order StepFun → Fireworks → DeepSeek with max_price served StepFun; without quantizations Fireworks served when StepFun skipped.

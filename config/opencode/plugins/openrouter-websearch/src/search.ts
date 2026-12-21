@@ -4,6 +4,11 @@ export const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 export const MODEL = "deepseek/deepseek-v4.1-flash-1214"
 export const ENGINE = "exa"
 export const MAX_RESULTS = 5
+export const PROVIDER_ROUTING = {
+  order: ["stepfun", "fireworks", "deepseek"],
+  max_price: { prompt: 0.16, completion: 0.65 },
+  allow_fallbacks: true,
+}
 
 export interface SearchRequest {
   query: string
@@ -38,6 +43,7 @@ type ChatResponse = {
 export function buildRequest({ query, model = MODEL }: SearchRequest) {
   return {
     model,
+    provider: PROVIDER_ROUTING,
     tools: [
       {
         type: "openrouter:web_search",
