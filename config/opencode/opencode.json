@@ -87,7 +87,7 @@
           "run",
           "{env:HOME}/.config/opencode/mcp/ollama/web-search-mcp.py"
         ],
-        "disabled": false,
+        "disabled": true,
         "environment": {
           "OLLAMA_API_KEY": "{file:~/.local/share/opencode/secrets/ollama_api_key}"
         },
@@ -437,7 +437,8 @@
     "@slkiser/opencode-quota",
     "file://{env:HOME}/Projects/opencode-artifact-publish",
     "./plugins/blindfold-local",
-    "./plugins/kanban"
+    "./plugins/kanban",
+    "./plugins/openrouter-websearch"
   ],
   "references": {
     "dotfiles": {
@@ -453,7 +454,9 @@
       "path": "~/Projects"
     }
   },
-  "websearch": false,
+  "websearch": {
+    "provider": "openrouter"
+  },
   "providers": {
     "openai": {
       "models": {
