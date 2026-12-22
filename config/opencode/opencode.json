@@ -32,7 +32,6 @@
     },
     "buffer": "5%"
   },
-  "default_agent": "ollama-dsv4f",
   "experimental": {
     "artifacts": true,
     "image_generate": {

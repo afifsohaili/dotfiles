@@ -1,7 +1,6 @@
 ---
-description: "Fast executor, lower intelligence. Use for small, straightforward tasks: simple refactoring, commit messages, codebase-wide renames."
+description: "Fast implementer for small, well-specified tasks: simple refactors, renames, commit messages."
 mode: all
-model: ollama-cloud/deepseek-v4.1-flash:1214#max
 permissions:
   - action: subagent
     resource: "*"

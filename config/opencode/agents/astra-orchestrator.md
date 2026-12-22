@@ -38,7 +38,7 @@ You handle planning, decomposition, design decisions, briefs, and review for any
 
 - Write a short brief to `plans/<task>.md` before dispatching: goal, scope, constraints, acceptance checks, and exact commands.
 - Dispatch one worker per independent unit. Run independent units in parallel.
-- Use `explore` for lookups, `ollama-dsv4f` or `opencode-go-dsv4f` for implementation, `general` for multi-step research.
+- Use `explore` for lookups, `implementer` for implementation, `general` for multi-step research.
 - Give each worker a self-contained brief. Workers start fresh and cannot see this thread.
 - Ask for short reports: <=150 words, files with line refs, checks with exact result, open questions. No logs or whole files. Long evidence goes in `plans/<task>-report.md`.
 - Track unit, worker, session ID, status. Do not paste worker output.
