@@ -119,7 +119,7 @@
       "type": "local"
     }
   },
-  "model": "nexus-fireworks/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "model": "nexus-fireworks/auto#high",
   "permissions": [
     {
       "action": "*",
