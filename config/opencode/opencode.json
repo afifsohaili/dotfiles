@@ -3,7 +3,7 @@
   "agents": {
     "explore": {
       "mode": "subagent",
-      "model": "ollama-cloud/deepseek-v4.1-flash",
+      "model": "nexus-fireworks/auto",
       "permissions": [
         {
           "action": "subagent",
@@ -22,7 +22,7 @@
       ]
     },
     "compaction": {
-      "model": "ollama-cloud/deepseek-v4.1-flash:1214#max"
+      "model": "nexus-fireworks/auto"
     }
   },
   "compaction": {
@@ -116,7 +116,7 @@
     },
     "pencil": {
       "command": [
-        "/Applications/Pen.app/Contents/Resources/app.asar.unpacked/out/mcp-server-darwin-arm64",
+        "/tmp/.mount_Pen.ApOE82wK/resources/app.asar.unpacked/out/mcp-server-linux-x64",
         "--app",
         "desktop",
         "--agent",
