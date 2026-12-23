@@ -22,7 +22,7 @@ o.bind("SUPER + SHIFT + O", "Opencode", { launch = "opencode-desktop", focus = "
 
 -- Rebind SUPER+SHIFT+P (Omarchy default: Google Photos) to Pen.dev.
 hl.unbind("SUPER + SHIFT + P")
-o.bind("SUPER + SHIFT + P", "Pen", { launch = "$HOME/.local/opt/pen/pen --no-sandbox", focus = "^Pen$" })
+o.bind("SUPER + SHIFT + P", "Pen", { launch = "$HOME/.local/opt/pen/Pen.AppImage --no-sandbox", focus = "^Pen$" })
 
 -- Rebind SUPER+SHIFT+C (Omarchy default: Hey Calendar) to the browser (Chrome).
 hl.unbind("SUPER + SHIFT + C")
