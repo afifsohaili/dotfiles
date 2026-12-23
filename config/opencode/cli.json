@@ -26,7 +26,7 @@
     "tps": true,
     "image_preview": true,
     "permissions": "autoaccept",
-    "thinking": "hide",
+    "thinking": "show",
     "new_location": "launch",
     "verbosity": "high"
   },
