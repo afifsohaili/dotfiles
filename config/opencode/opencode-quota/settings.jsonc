@@ -6,12 +6,25 @@
   "sidebar": {
     "hidden": [
       "openai",
-      "openrouter",
-      "deepseek",
-      "opencode"
+      "deepseek"
     ]
   },
   "toast": {
     "show": false
+  },
+  "providers": {
+    "off": [
+      "anthropic",
+      "copilot",
+      "openai",
+      "anthropic-api",
+      "cursor",
+      "commandcode",
+      "alibaba-coding-plan",
+      "alibaba-token-plan"
+    ]
+  },
+  "words": {
+    "onlyCurrentModel": true
   }
 }
