@@ -16,16 +16,13 @@
 hl.unbind("SUPER + SHIFT + A")
 o.bind("SUPER + SHIFT + A", "Herdr", "omarchy-launch-terminal herdr")
 
--- Rebind SUPER+SHIFT+O (Omarchy default: Obsidian) to the opencode picker.
--- `oc-project` builds the directory list, focuses an already-open directory,
--- or launches a new `oc` window. It resolves everything itself and does not
--- depend on the launch cwd.
+-- Rebind SUPER+SHIFT+O (Omarchy default: Obsidian) to the OpenCode desktop app.
 hl.unbind("SUPER + SHIFT + O")
-o.bind("SUPER + SHIFT + O", "Opencode", "oc-project")
+o.bind("SUPER + SHIFT + O", "Opencode", { launch = "opencode-desktop", focus = "^ai\\.opencode\\.desktop$" })
 
 -- Rebind SUPER+SHIFT+P (Omarchy default: Google Photos) to Pen.dev.
 hl.unbind("SUPER + SHIFT + P")
-o.bind("SUPER + SHIFT + P", "Pen", { launch = "pen --no-sandbox", focus = "^Pen$" })
+o.bind("SUPER + SHIFT + P", "Pen", { launch = "$HOME/.local/opt/pen/pen --no-sandbox", focus = "^Pen$" })
 
 -- Rebind SUPER+SHIFT+C (Omarchy default: Hey Calendar) to the browser (Chrome).
 hl.unbind("SUPER + SHIFT + C")
