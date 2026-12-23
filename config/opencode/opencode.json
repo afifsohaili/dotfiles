@@ -79,7 +79,7 @@
         "disabled": false,
         "type": "local"
       },
-      "websearch": {
+      "ollama_websearch": {
         "codemode": false,
         "command": [
           "uv",

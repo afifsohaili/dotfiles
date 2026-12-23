@@ -1,7 +1,7 @@
 {
   "name": "blindfold-local",
-  "version": "0.5.1",
-  "description": "Local copy of opencode-blindfold 0.5.1 with shell capture scrubbing.",
+  "version": "0.5.2",
+  "description": "Local copy of opencode-blindfold 0.5.2 with shell capture scrubbing.",
   "type": "module",
   "main": "./server.js",
   "exports": {

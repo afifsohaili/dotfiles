@@ -1,6 +1,6 @@
 # blindfold-local
 
-Copy of [`opencode-blindfold` 0.5.1](https://www.npmjs.com/package/opencode-blindfold) (MIT).
+Copy of [`opencode-blindfold` 0.5.2](https://www.npmjs.com/package/opencode-blindfold) (MIT).
 
 The only change from upstream is in `server.js`: after each `shell` tool call,
 `scrubShellCapture` rewrites recent `~/.local/share/opencode/shell/**/*.out`

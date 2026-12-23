@@ -321,14 +321,19 @@ export default Plugin.define({
             event.error = new ToolError({ message, metadata, error: cause });
         });
         const system = instructions(settings);
-        await ctx.session.hook("context", (event) => {
+        const context = (event) => {
             if (redactor.size > 0) {
                 event.messages = redactor.value(event.messages);
                 event.system = redactor.value(event.system);
             }
             event.system.push({ type: "text", text: system });
-        });
-        // Last line of defense for requests that bypass the context hook, such as compaction and titles.
+        };
+        // Compaction and generate requests, such as session warming, reuse the turn's prefix, so they need the same
+        // system text to hit its prompt cache.
+        await ctx.session.hook("context", context);
+        await ctx.session.hook("compaction", context);
+        await ctx.session.hook("generate", context);
+        // Last line of defense for requests that bypass the session hooks, such as titles.
         await ctx.session.hook("http.request", async (event) => {
             if (redactor.size === 0 || !event.request.body)
                 return;
