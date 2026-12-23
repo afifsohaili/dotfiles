@@ -96,6 +96,13 @@
         },
         "type": "local"
       },
+      "hex": {
+        "type": "local",
+        "command": [
+          "hex",
+          "mcp"
+        ]
+      },
       "browse": {
         "type": "local",
         "command": [
