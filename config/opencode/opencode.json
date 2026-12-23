@@ -434,6 +434,7 @@
   ],
   "plugins": [
     "@slkiser/opencode-quota",
+    "opencode-tasks",
     "file://{env:HOME}/Projects/opencode-artifact-publish",
     "./plugins/blindfold-local",
     "./plugins/kanban",
